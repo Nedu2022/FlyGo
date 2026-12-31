@@ -40,6 +40,9 @@ export function Calendar({
   const [view, setView] = useState({ year: value.getFullYear(), month: value.getMonth() });
   const [pickingMonth, setPickingMonth] = useState(false);
 
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
   const shift = (by: number) => {
     const next = new Date(view.year, view.month + by, 1);
     setView({ year: next.getFullYear(), month: next.getMonth() });
@@ -91,12 +94,13 @@ export function Calendar({
               <button
                 key={i}
                 type="button"
+                disabled={date < today}
                 onClick={() => {
                   onSelect(date);
                   onClose?.();
                 }}
                 aria-current={selected ? "date" : undefined}
-                className={`mx-auto flex h-9 w-9 items-center justify-center rounded text-copy transition-colors duration-150 ${ selected ? "bg-sky font-medium text-white" : outside ? "text-muted" : "text-ink" }`}
+                className={`mx-auto flex h-9 w-9 items-center justify-center rounded text-copy transition-colors duration-150 disabled:opacity-40 ${ selected ? "bg-sky font-medium text-white" : outside ? "text-muted" : "text-ink" }`}
               >
                 {date.getDate()}
               </button>

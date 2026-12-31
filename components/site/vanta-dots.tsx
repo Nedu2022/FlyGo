@@ -4,14 +4,14 @@ import { useEffect, useRef } from "react";
 
 /**
  * Vanta's three.js dot field behind the home hero. Loads after paint, skips
- * itself for reduced motion, and leaves a still dot pattern underneath so
+ * itself on phones (a large download for a strip of dots) and for reduced motion, and leaves a still dot pattern underneath so
  * the hero never looks empty while WebGL starts (or if it can't).
  */
 export function VantaDots({ className = "" }: { className?: string }) {
   const el = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 639px)").matches) return;
     let effect: { destroy: () => void } | undefined;
     let cancelled = false;
 

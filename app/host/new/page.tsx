@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ImagePlus, Minus, Plus, X } from "lucide-react";
-import { BookingShell, Panel } from "@/components/booking/booking-shell";
+import { BookingShell, Panel, StepActions } from "@/components/booking/booking-shell";
 import { useAuth } from "@/components/auth/auth-context";
 import { SelectField, TextField } from "@/components/auth/fields";
 import { PrimaryButton } from "@/components/auth/buttons";
@@ -95,7 +95,13 @@ export default function NewListingPage() {
   );
 
   return (
-    <BookingShell step={step} steps={STEPS} aside={preview}>
+    <BookingShell
+      step={step}
+      steps={STEPS}
+      summary={{ label: "Listing", value: "Preview", title: "Listing preview" }}
+      back={step === 1 ? { href: "/host" } : { onClick: () => setStep(step - 1) }}
+      aside={preview}
+    >
       {step === 1 ? (
         <Panel title="Your place">
           <div className="grid gap-4">
@@ -213,26 +219,26 @@ export default function NewListingPage() {
         </p>
       ) : null}
 
-      <div className="flex gap-3">
+      <StepActions>
         {step > 1 ? (
           <button
             type="button"
             onClick={() => setStep(step - 1)}
-            className="h-12 rounded-xl bg-white px-6 text-copy font-semibold text-ink"
+            className="hidden h-12 rounded-xl bg-white px-6 text-copy font-semibold text-ink lg:block"
           >
             Back
           </button>
         ) : null}
-        <PrimaryButton type="button" onClick={next} className="flex-1 sm:max-w-[240px]">
+        <PrimaryButton type="button" onClick={next} className="flex-1 lg:max-w-[240px]">
           {step === 4 ? "Submit listing" : "Continue"}
         </PrimaryButton>
-      </div>
+      </StepActions>
     </BookingShell>
   );
 }
 
 function Counter({ label, value, min, onChange }: { label: string; value: number; min: number; onChange: (n: number) => void }) {
-  const btn = "flex h-9 w-9 items-center justify-center rounded-full bg-shell text-ink disabled:opacity-40";
+  const btn = "flex h-11 w-11 items-center justify-center rounded-full bg-shell text-ink disabled:opacity-40";
   return (
     <div className="flex items-center justify-between py-3">
       <span className="text-copy text-ink">{label}</span>

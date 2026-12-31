@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BedDouble, MapPin, Plane } from "lucide-react";
 
-type Place = { city: string; country: string; code?: string; airport?: string };
+export type Place = { city: string; country: string; code?: string; airport?: string };
 
 const AIRPORTS: Place[] = [
   { city: "Lagos", country: "Nigeria", code: "LOS", airport: "Murtala Muhammed" },
@@ -43,6 +43,23 @@ const STAYS: Place[] = [
 /** Cycled through the empty field's placeholder, so the input never sits still. */
 const HINTS = ["London", "Dubai", "Accra", "New York", "Paris"];
 
+export type PlaceKind = "airport" | "stay";
+
+/** Suggestions for what's typed so far; everything while the field is empty. */
+export function searchPlaces(kind: PlaceKind, query: string) {
+  const source = kind === "airport" ? AIRPORTS : STAYS;
+  const q = query.trim().toLowerCase();
+  return q
+    ? source.filter((p) => [p.city, p.country, p.code, p.airport].some((part) => part?.toLowerCase().includes(q)))
+    : source;
+}
+
+/** "Lagos (LOS)" → its city and code; free text comes back as the city alone. */
+export function splitPlace(value: string): { city: string; code?: string } {
+  const match = /^(.*?)\s*\(([A-Z]{3})\)$/.exec(value);
+  return match ? { city: match[1], code: match[2] } : { city: value };
+}
+
 export const placeLabel = (p: Place) => (p.code ? `${p.city} (${p.code})` : `${p.city}, ${p.country}`);
 
 /**
@@ -64,7 +81,7 @@ export function PlaceInput({
   value: string;
   onChange: (value: string) => void;
   label: string;
-  kind?: "airport" | "stay";
+  kind?: PlaceKind;
   placeholderPrefix?: string;
   className?: string;
   autoFocus?: boolean;
@@ -80,13 +97,7 @@ export function PlaceInput({
   const list = useRef<HTMLUListElement>(null);
   const [coords, setCoords] = useState<{ top: number; left: number } | null>(null);
 
-  const source = kind === "airport" ? AIRPORTS : STAYS;
-  const q = value.trim().toLowerCase();
-  const matches = (
-    q
-      ? source.filter((p) => [p.city, p.country, p.code, p.airport].some((part) => part?.toLowerCase().includes(q)))
-      : source
-  ).slice(0, 6);
+  const matches = searchPlaces(kind, value).slice(0, 6);
 
   useEffect(() => {
     if (value) return;

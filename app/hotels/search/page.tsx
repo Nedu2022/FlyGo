@@ -1,5 +1,6 @@
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
+import { TripStub } from "@/components/site/trip-stub";
 import { StayResults } from "@/components/stays/stay-results";
 import { STAYS, STAY_SEARCH } from "@/lib/liteapi";
 import { day } from "@/lib/format";
@@ -23,14 +24,20 @@ export default async function StaySearchPage({ searchParams }: { searchParams: P
     <>
       <SiteHeader variant="solid" />
       <main className="flex-1 bg-shell">
-        <div className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-8 sm:py-10">
-          <h1 className="text-h2 font-bold tracking-tight text-ink">
+        <div className="mx-auto w-full max-w-[1600px] px-3 py-3 sm:px-8 sm:py-10">
+          <TripStub
+            title={`${apartments ? "Apartments" : "Hotels"} in ${STAY_SEARCH.city}`}
+            detail={`${day(STAY_SEARCH.checkin)} – ${day(STAY_SEARCH.checkout)}, ${STAY_SEARCH.adults} adults`}
+            tab={apartments ? "Apartment" : "Hotel"}
+            initial={{ where: STAY_SEARCH.city }}
+          />
+          <h1 className="hidden text-h2 font-bold tracking-tight text-ink sm:block">
             {apartments ? "Apartments" : "Hotels"} in {STAY_SEARCH.city}
           </h1>
-          <p className="mt-1 text-small text-body">
+          <p className="mt-1 hidden text-small text-body sm:block">
             {day(STAY_SEARCH.checkin)} – {day(STAY_SEARCH.checkout)} · {STAY_SEARCH.adults} adults
           </p>
-          <div className="mt-6">
+          <div className="mt-2 sm:mt-6">
             <StayResults stays={stays} />
           </div>
         </div>

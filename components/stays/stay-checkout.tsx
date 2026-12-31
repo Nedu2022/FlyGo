@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState, type FormEvent } from "react";
-import { BookingShell, Panel } from "@/components/booking/booking-shell";
+import { BookingShell, Panel, StepActions } from "@/components/booking/booking-shell";
 import { PaymentForm } from "@/components/booking/payment-form";
 import { Confirmation, DetailRow } from "@/components/booking/confirmation";
 import { useAuth } from "@/components/auth/auth-context";
@@ -94,9 +94,15 @@ export function StayCheckout({ hotelId, offerId }: { hotelId: string; offerId?: 
   }
 
   return (
-    <BookingShell step={step} steps={STEPS} aside={summary}>
+    <BookingShell
+      step={step}
+      steps={STEPS}
+      summary={{ label: "Total", value: price, title: "Price details" }}
+      back={step === 1 ? { href: `/hotels/${hotel.id}` } : { onClick: () => setStep(1) }}
+      aside={summary}
+    >
       {step === 1 ? (
-        <form onSubmit={saveGuest} className="flex flex-col gap-6">
+        <form onSubmit={saveGuest} className="flex flex-col gap-4 lg:gap-6">
           <Panel title="Main guest">
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField label="First name" name="firstName" required autoComplete="given-name" defaultValue={holder?.firstName} />
@@ -127,7 +133,9 @@ export function StayCheckout({ hotelId, offerId }: { hotelId: string; offerId?: 
               />
             </div>
           </Panel>
-          <PrimaryButton className="sm:max-w-[240px]">Continue</PrimaryButton>
+          <StepActions>
+            <PrimaryButton className="lg:max-w-[240px]">Continue</PrimaryButton>
+          </StepActions>
         </form>
       ) : (
         <PaymentForm amount={price} onPaid={() => setStep(3)} />

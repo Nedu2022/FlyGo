@@ -113,7 +113,7 @@ export function SiteHeader({
           aria-expanded={menuOpen}
           aria-controls="site-navigation-menu"
           onClick={() => setMenuOpen((open) => !open)}
-          className="-ml-2 flex h-10 w-10 shrink-0 items-center justify-center text-ink sm:h-12 sm:w-12"
+          className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center text-ink sm:h-12 sm:w-12"
         >
           {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
         </button>
@@ -180,7 +180,7 @@ export function SiteHeader({
             type="button"
             onClick={() => openAssistant()}
             aria-label="Ask AI"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand shadow-[0_2px_10px_-2px_rgba(16,24,40,0.18)] sm:h-12 sm:w-12 md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand shadow-[0_2px_10px_-2px_rgba(16,24,40,0.18)] sm:h-12 sm:w-12 md:hidden"
           >
             <AiMark size={22} />
           </button>
@@ -197,7 +197,7 @@ export function SiteHeader({
               <Link
                 href="/account"
                 aria-label="Your account"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white shadow-[0_2px_10px_-2px_rgba(16,24,40,0.18)] sm:h-12 sm:w-12"
+                className="hidden h-10 w-10 items-center justify-center rounded-full bg-brand text-white shadow-[0_2px_10px_-2px_rgba(16,24,40,0.18)] sm:flex sm:h-12 sm:w-12"
               >
                 <span className="text-copy font-bold">
                   {(user?.fullName || user?.email || "U")[0].toUpperCase()}
@@ -208,7 +208,7 @@ export function SiteHeader({
             <Link
               href="/signin"
               aria-label="Sign in or create an account"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-[0_2px_10px_-2px_rgba(16,24,40,0.18)] sm:h-12 sm:w-12"
+              className="hidden h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-[0_2px_10px_-2px_rgba(16,24,40,0.18)] sm:flex sm:h-12 sm:w-12"
             >
               <CircleUserRound size={24} strokeWidth={1.9} aria-hidden="true" />
             </Link>

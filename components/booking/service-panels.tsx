@@ -2,7 +2,7 @@
 
 import { Luggage, Minus, Plus } from "lucide-react";
 import Link from "next/link";
-import { Panel } from "@/components/booking/booking-shell";
+import { Panel, StepActions } from "@/components/booking/booking-shell";
 import { useBooking } from "@/components/booking/booking-context";
 import { includedBags } from "@/lib/duffel";
 import { money } from "@/lib/format";
@@ -28,10 +28,10 @@ export function ServicePanels() {
   const currency = offer.total_currency;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 lg:gap-6">
       <Panel title="Checked bags">
         <div className="flex items-center gap-4">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-shell text-ink">
+          <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-shell text-ink sm:flex">
             <Luggage size={22} strokeWidth={1.8} aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
@@ -40,13 +40,13 @@ export function ServicePanels() {
               {included} included · {money(bag.total_amount, currency)} each
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
               aria-label="Remove a bag"
               disabled={bags === 0}
               onClick={() => setBags(bags - 1)}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-shell text-ink disabled:opacity-40"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-shell text-ink disabled:opacity-40"
             >
               <Minus size={16} strokeWidth={2.2} aria-hidden="true" />
             </button>
@@ -58,7 +58,7 @@ export function ServicePanels() {
               aria-label="Add a bag"
               disabled={bags >= bag.maximum_quantity}
               onClick={() => setBags(bags + 1)}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-shell text-ink disabled:opacity-40"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-shell text-ink disabled:opacity-40"
             >
               <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
             </button>
@@ -78,15 +78,15 @@ export function ServicePanels() {
           ) : null}
         </div>
 
-        <div className="mt-5 overflow-x-auto no-scrollbar">
-          <div className="mx-auto w-max space-y-2">
-            <div className="grid grid-cols-[repeat(3,36px)_28px_repeat(3,36px)] gap-1.5 text-center text-tiny text-label">
+        <div className="mt-5">
+          <div className="mx-auto max-w-[310px] space-y-1.5">
+            <div className="grid grid-cols-[repeat(3,minmax(0,1fr))_24px_repeat(3,minmax(0,1fr))] gap-1.5 text-center text-tiny text-label">
               {[...LEFT, "", ...RIGHT].map((l, i) => (
                 <span key={i}>{l}</span>
               ))}
             </div>
             {ROWS.map((row) => (
-              <div key={row} className="grid grid-cols-[repeat(3,36px)_28px_repeat(3,36px)] gap-1.5">
+              <div key={row} className="grid grid-cols-[repeat(3,minmax(0,1fr))_24px_repeat(3,minmax(0,1fr))] gap-1.5">
                 {LEFT.map((l) => (
                   <Seat key={l} row={row} letter={l} />
                 ))}
@@ -106,20 +106,20 @@ export function ServicePanels() {
         </p>
       </Panel>
 
-      <div className="flex gap-3">
+      <StepActions>
         <Link
           href="/booking/details"
-          className="flex h-12 items-center justify-center rounded-xl bg-white px-6 text-copy font-semibold text-ink"
+          className="hidden h-12 items-center justify-center rounded-xl bg-white px-6 text-copy font-semibold text-ink lg:flex"
         >
           Back
         </Link>
         <Link
           href="/booking/payment"
-          className="flex h-12 flex-1 items-center justify-center rounded-xl bg-brand text-copy font-semibold text-white active:translate-y-px sm:max-w-[240px]"
+          className="flex h-12 flex-1 items-center justify-center rounded-xl bg-brand text-copy font-semibold text-white active:translate-y-px lg:max-w-[240px]"
         >
           Continue
         </Link>
-      </div>
+      </StepActions>
     </div>
   );
 }
@@ -137,7 +137,7 @@ function Seat({ row, letter }: { row: number; letter: string }) {
       aria-pressed={on}
       aria-label={`Seat ${designator}, ${taken ? "taken" : amount ? money(amount, offer.total_currency) : "free"}`}
       onClick={() => setSeat(on ? null : { designator, amount })}
-      className={`h-9 w-9 rounded-lg text-tiny font-semibold transition-colors duration-150 ${
+      className={`aspect-square w-full rounded-lg text-tiny font-semibold transition-colors duration-150 ${
         on
           ? "bg-brand text-white"
           : taken

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { saveRecent } from "@/lib/recent-searches";
 import { useRouter } from "next/navigation";
-import { ArrowLeftRight, ArrowUpDown, BedDouble, Building2, ChevronDown, Plane, type LucideProps } from "lucide-react";
+import { ArrowLeftRight, BedDouble, Building2, ChevronDown, Plane, type LucideProps } from "lucide-react";
 import { DateField } from "@/components/ui/calendar";
 import { PlaceInput } from "@/components/site/place-input";
+import { SearchPass } from "@/components/site/search-pass";
 import { TravellersField } from "@/components/site/travellers-field";
 
 /** Business jet in Lucide's line style; Lucide only ships airliners. */
@@ -46,26 +47,39 @@ const SHORT = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" 
 const TRIP_KINDS = ["Return", "One-way", "Multi-city"] as const;
 /** Charters are quoted point to point, so no multi-city. */
 const JET_TRIP_KINDS = ["One-way", "Return"] as const;
+/** Phones only offer what the search can do; multi-city has no second leg yet. */
+const PASS_TRIP_KINDS = ["Return", "One-way"] as const;
 const BAGS = ["0 bags", "1 bag", "2 bags", "3 bags"];
 
 const SEARCH_BUTTON =
   "bg-linear-to-br from-brand to-brand-hover font-semibold text-white active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky focus-visible:ring-offset-2";
 
 /**
- * FLYGO's search: Kayak-style product tiles over a search card cut like a
- * boarding pass. On phones the fields are simple list rows with a perforated
- * tear line between the route and the trip details; on desktop they sit in
+ * FLYGO's search: product tiles over a card cut like a boarding pass. Below
+ * xl it's <SearchPass>, whose parts open sheets; on desktop the fields sit in
  * one row with the Search button on a perforated stub.
  */
-export function SearchBar({ defaultTab = "Flight" }: { defaultTab?: SearchTab }) {
+export function SearchBar({
+  defaultTab = "Flight",
+  initial,
+  fixed = false,
+  onSearch,
+}: {
+  defaultTab?: SearchTab;
+  /** The search being edited, on results pages. */
+  initial?: { from?: string; to?: string; where?: string };
+  /** Hides the product tiles, when editing one kind of search. */
+  fixed?: boolean;
+  onSearch?: () => void;
+}) {
   const router = useRouter();
   const [tab, setTab] = useState<SearchTab>(defaultTab);
   const [kind, setKind] = useState<(typeof TRIP_KINDS)[number]>("Return");
   const [departure, setDeparture] = useState(() => new Date(2026, 11, 15));
   const [returnDate, setReturnDate] = useState(() => new Date(2027, 0, 9));
-  const [from, setFrom] = useState("Lagos (LOS)");
-  const [to, setTo] = useState("");
-  const [where, setWhere] = useState("");
+  const [from, setFrom] = useState(initial?.from ?? "Lagos (LOS)");
+  const [to, setTo] = useState(initial?.to ?? "");
+  const [where, setWhere] = useState(initial?.where ?? "");
   const [bags, setBags] = useState(BAGS[0]);
 
   // The home services grid picks a tab by event, then scrolls here.
@@ -74,6 +88,16 @@ export function SearchBar({ defaultTab = "Flight" }: { defaultTab?: SearchTab })
     window.addEventListener(SEARCH_TAB_EVENT, pick);
     return () => window.removeEventListener(SEARCH_TAB_EVENT, pick);
   }, []);
+
+  // The page is prerendered with fixed dates; once those pass, start two weeks out.
+  useEffect(() => {
+    const now = new Date();
+    if (departure >= new Date(now.getFullYear(), now.getMonth(), now.getDate())) return;
+    const ahead = (days: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + days);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- today is only known in the browser
+    setDeparture(ahead(14));
+    setReturnDate(ahead(21));
+  }, [departure]);
 
   const jet = tab === "Jet";
   /** Flights and jets share the route fields; stays have a destination. */
@@ -122,10 +146,12 @@ export function SearchBar({ defaultTab = "Flight" }: { defaultTab?: SearchTab })
           href,
         });
         router.push(href);
+        onSearch?.();
       }}
     >
       {/* Product tiles */}
-      <div role="tablist" aria-label="What are you booking?" className="flex gap-3 sm:gap-5">
+      {fixed ? null : (
+      <div role="tablist" aria-label="What are you booking?" className="grid grid-cols-4 gap-1 sm:flex sm:gap-5">
         {TABS.map(({ label, value, icon: Icon }) => {
           const on = tab === value;
           return (
@@ -138,7 +164,7 @@ export function SearchBar({ defaultTab = "Flight" }: { defaultTab?: SearchTab })
                 setTab(value);
                 if (value === "Jet" && kind === "Multi-city") setKind("Return");
               }}
-              className="flex w-[64px] flex-col items-center gap-1.5 sm:w-[88px]"
+              className="flex min-w-0 flex-col items-center gap-1.5 sm:w-[88px]"
             >
               <span
                 className={`flex h-12 w-12 items-center justify-center rounded-xl transition-colors duration-200 sm:h-[60px] sm:w-[60px] sm:rounded-2xl ${
@@ -150,7 +176,7 @@ export function SearchBar({ defaultTab = "Flight" }: { defaultTab?: SearchTab })
                 <Icon size={22} strokeWidth={1.9} aria-hidden="true" />
               </span>
               <span
-                className={`whitespace-nowrap text-small sm:text-copy ${on ? "font-semibold text-ink" : "text-body"}`}
+                className={`whitespace-nowrap text-tiny min-[360px]:text-small sm:text-copy ${on ? "font-semibold text-ink" : "text-body"}`}
               >
                 {label}
               </span>
@@ -158,6 +184,7 @@ export function SearchBar({ defaultTab = "Flight" }: { defaultTab?: SearchTab })
           );
         })}
       </div>
+      )}
 
       {/* Desktop: trip type and bags as plain dropdowns above the bar. */}
       {flight ? (
@@ -167,91 +194,45 @@ export function SearchBar({ defaultTab = "Flight" }: { defaultTab?: SearchTab })
         </div>
       ) : null}
 
-      <div
-        key={tab}
-        className={`animate-fade relative mt-5 rounded-2xl bg-white shadow-[0_1px_2px_rgba(16,24,40,0.06),0_12px_32px_-18px_rgba(16,24,40,0.3)] ${
-          flight ? "sm:mt-6 xl:mt-3" : "sm:mt-8"
-        }`}
-      >
-        {/* Phones, tablets and small laptops: plain rows with hairlines. */}
-        <div className="xl:hidden">
-          {flight ? (
-            <div className="flex gap-1 border-b border-line px-2" role="radiogroup" aria-label="Trip type">
-              {kinds.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  role="radio"
-                  aria-checked={kind === item}
-                  onClick={() => setKind(item)}
-                  className={`-mb-px border-b-[3px] px-3 py-3 text-small font-semibold sm:text-copy ${
-                    kind === item ? "border-ink text-ink" : "border-transparent text-label"
-                  }`}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-          ) : null}
-
-          {flight ? (
-            <div className="relative">
-              <Row>
-                <PlaceInput value={from} onChange={setFrom} label="From" placeholderPrefix="From?" className="h-[52px] pr-14 text-copy" />
-              </Row>
-              <Row last>
-                <PlaceInput value={to} onChange={setTo} label="To" placeholderPrefix="To?" className="h-[52px] pr-14 text-copy" />
-              </Row>
-              <button
-                type="button"
-                aria-label="Swap origin and destination"
-                onClick={swap}
-                className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg bg-white text-ink shadow-[0_1px_4px_rgba(16,24,40,0.16)]"
-              >
-                <ArrowUpDown size={18} strokeWidth={2} aria-hidden="true" />
-              </button>
-            </div>
-          ) : (
-            <Row last>
-              <PlaceInput
-                value={where}
-                onChange={setWhere}
-                label="Destination"
-                kind="stay"
-                placeholderPrefix="Where to?"
-                className="h-[52px] text-copy"
-              />
-            </Row>
-          )}
-
-          <Perforation />
-          <Row>
-            <div className="-mx-3 flex min-w-0 flex-1 items-center [&_button]:h-[52px] [&_button]:text-copy">
-              {departField}
-              <span aria-hidden="true" className="text-label">
-                –
-              </span>
-              {returnField}
-            </div>
-          </Row>
-          <Row last>
+      <div key={tab} className={`xl:hidden ${fixed ? "" : "animate-fade mt-4 sm:mt-6"}`}>
+        <SearchPass
+          route={flight ? { from, to, onFrom: setFrom, onTo: setTo, onSwap: swap } : null}
+          where={where}
+          onWhere={setWhere}
+          tripKinds={
+            flight
+              ? {
+                  options: PASS_TRIP_KINDS,
+                  value: oneWay ? "One-way" : "Return",
+                  onChange: (v) => setKind(v as typeof kind),
+                }
+              : undefined
+          }
+          dates={{ start: departure, end: returnDate }}
+          onDates={({ start, end }) => {
+            setDeparture(start);
+            setReturnDate(end < start ? start : end);
+          }}
+          oneWay={flight && oneWay}
+          people={
             <TravellersField
-              key={tab}
               kind={people}
               initial={flight ? undefined : stayInitial}
-              className="h-[52px] text-copy"
+              className="h-14 text-copy font-semibold"
             />
-          </Row>
+          }
+          submitLabel={jet ? "Find jets" : flight ? "Search flights" : tab === "Hotel" ? "Search hotels" : "Search apartments"}
+        />
+      </div>
 
-          <div className="p-3 pt-0">
-            <button type="submit" className={`flex h-12 w-full items-center justify-center rounded-xl text-copy ${SEARCH_BUTTON}`}>
-              {jet ? "Find jets" : "Search"}
-            </button>
-          </div>
-        </div>
-
+      <div
+        key={`${tab}-bar`}
+        className={`animate-fade relative hidden rounded-2xl bg-white shadow-[0_1px_2px_rgba(16,24,40,0.06),0_12px_32px_-18px_rgba(16,24,40,0.3)] xl:block ${
+          flight ? "xl:mt-3" : "mt-8"
+        }`}
+      >
         {/* Desktop: one bar. */}
-        <div className="hidden items-center gap-2 p-2 xl:flex">
+        <div className="flex items-center gap-2 p-2">
           {flight ? (
             <>
               <div className="flex min-w-0 flex-1 items-center px-2">
@@ -314,11 +295,6 @@ export function SearchBar({ defaultTab = "Flight" }: { defaultTab?: SearchTab })
   );
 }
 
-/** A full-width row on phones, divided by a hairline. */
-function Row({ children, last = false }: { children: ReactNode; last?: boolean }) {
-  return <div className={`flex min-h-[52px] items-center px-4 ${last ? "" : "border-b border-line"}`}>{children}</div>;
-}
-
 /** Plain text dropdown, as in "Return ▾". */
 function InlineSelect({
   label,
@@ -345,16 +321,5 @@ function InlineSelect({
       </select>
       <ChevronDown size={18} strokeWidth={2.2} aria-hidden="true" className="pointer-events-none absolute right-0" />
     </label>
-  );
-}
-
-/** The ticket's tear line: dashes between two notches cut to the hero's grey. */
-function Perforation() {
-  return (
-    <div aria-hidden="true" className="relative h-5">
-      <span className="absolute inset-x-5 top-1/2 border-t-2 border-dashed border-line" />
-      <span className="absolute -left-2.5 top-0 h-5 w-5 rounded-full bg-shell" />
-      <span className="absolute -right-2.5 top-0 h-5 w-5 rounded-full bg-shell" />
-    </div>
   );
 }

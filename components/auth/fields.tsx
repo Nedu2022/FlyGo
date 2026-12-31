@@ -5,7 +5,7 @@ import { useId, type InputHTMLAttributes, type SelectHTMLAttributes } from "reac
 
 /** Tall, softly-bordered input; focus lifts a faint blue halo rather than a ring. */
 const inputBase =
-  "h-12 w-full rounded-xl border border-line bg-white px-4 text-copy text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted focus:border-sky focus:shadow-[0_0_0_4px_var(--color-sky-soft)]";
+  "h-12 w-full min-w-0 rounded-xl border border-line bg-white px-4 text-copy text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted focus:border-sky focus:shadow-[0_0_0_4px_var(--color-sky-soft)]";
 
 export const fieldLabel = "mb-1.5 block text-small font-medium text-ink";
 

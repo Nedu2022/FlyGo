@@ -1,24 +1,47 @@
+"use client";
+
+import { ChevronDown } from "lucide-react";
+import { useState } from "react";
 import { AirlineMark } from "@/components/flights/flight-result-card";
 import type { Offer, Slice } from "@/lib/duffel";
 import { clock, day, duration } from "@/lib/format";
 
-/** The chosen flight, segment by segment, with layovers between. */
+/**
+ * The chosen flight, segment by segment, with layovers between. Phones start
+ * with the route and dates, so the form is the first thing to do.
+ */
 export function FlightInfoCard({ offer }: { offer: Offer }) {
+  const [open, setOpen] = useState(false);
+  const dates = offer.slices.map((s) => day(s.segments[0].departing_at)).join(" – ");
   return (
-    <section className="rounded-2xl bg-white p-5 sm:p-6">
+    <section className="rounded-2xl bg-white p-4 sm:p-6">
       <div className="flex items-center gap-3">
         <AirlineMark carrier={offer.owner} size={40} />
-        <div>
+        <div className="min-w-0 flex-1">
           <p className="text-copy font-semibold text-ink">
             {offer.slices[0].origin.city_name} – {offer.slices[0].destination.city_name}
           </p>
-          <p className="text-tiny text-label">
+          <p className="truncate text-small text-body lg:hidden">{dates}</p>
+          <p className="hidden text-tiny text-label lg:block">
             {offer.owner.name} · {offer.slices[0].fare_brand_name}
           </p>
         </div>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls="flight-details"
+          className="-mr-2 flex h-11 shrink-0 items-center gap-1 px-2 text-small font-semibold text-ink lg:hidden"
+        >
+          {open ? "Hide" : "Details"}
+          <ChevronDown size={16} strokeWidth={2.2} aria-hidden="true" className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+        </button>
       </div>
 
-      <div className="mt-5 space-y-6">
+      <div id="flight-details" className={`mt-5 space-y-6 ${open ? "" : "hidden lg:block"}`}>
+        <p className="text-small text-body lg:hidden">
+          {offer.owner.name}, {offer.slices[0].fare_brand_name}
+        </p>
         {offer.slices.map((slice, i) => (
           <SliceDetail key={slice.id} slice={slice} label={i === 0 ? "Depart" : "Return"} />
         ))}

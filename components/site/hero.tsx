@@ -48,7 +48,7 @@ export function CinematicHero({
         ) : null}
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(6,22,36,0.55)_0%,rgba(6,22,36,0.1)_38%,rgba(6,22,36,0.35)_62%,rgba(6,22,36,0.82)_100%)]"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(6,22,36,0.55)_0%,rgba(6,22,36,0.1)_38%,rgba(6,22,36,0.35)_62%,rgba(6,22,36,0.82)_100%)] max-sm:bg-[linear-gradient(180deg,rgba(6,22,36,0.62)_0%,rgba(6,22,36,0.58)_55%,rgba(6,22,36,0.3)_100%)]"
         />
 
         <div className="stagger px-4 pb-4 pt-16 sm:px-8 sm:pb-8 sm:pt-20 lg:px-14 lg:pb-10">

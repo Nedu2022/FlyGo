@@ -39,8 +39,8 @@ export function StayResults({ stays }: { stays: Hotel[] }) {
   const pageItems = shown.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
 
   return (
-    <div className="space-y-4">
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:px-0">
+    <div className="space-y-3 sm:space-y-4">
+      <div className="no-scrollbar sticky top-[56px] z-30 -mx-3 flex gap-2 overflow-x-auto bg-shell px-3 py-2 sm:static sm:mx-0 sm:px-0 sm:py-0">
         {SORTS.map((s) => (
           <Chip key={s.value} on={sort === s.value} onClick={() => setSort(s.value)}>
             {s.label}
@@ -55,12 +55,12 @@ export function StayResults({ stays }: { stays: Hotel[] }) {
         </Chip>
       </div>
 
-      <p id="stays" className="scroll-mt-24 px-1 text-small text-label">
+      <p id="stays" className="scroll-mt-32 px-1 text-small text-label">
         {shown.length} places
       </p>
 
       {shown.length ? (
-        <ul className="space-y-4">
+        <ul className="space-y-3 sm:space-y-4">
           {pageItems.map((h, i) => (
             <li key={h.id}>
               <StayCard hotel={h} eager={i === 0} />
@@ -90,7 +90,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`h-10 shrink-0 rounded-full px-4 text-small font-medium transition-colors duration-200 ${
+      className={`h-11 shrink-0 rounded-full px-4 text-small font-semibold sm:h-10 sm:font-medium transition-colors duration-200 ${
         on ? "bg-ink text-white" : "bg-white text-ink"
       }`}
     >

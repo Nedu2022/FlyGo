@@ -18,7 +18,7 @@ export function FlightResultCard({ offer, badge }: { offer: Offer; badge?: strin
   return (
     <article className="relative grid rounded-3xl bg-white shadow-[0_1px_2px_rgba(16,24,40,0.05),0_10px_28px_-18px_rgba(16,24,40,0.3)] md:grid-cols-[minmax(0,1fr)_auto_220px]">
       {/* Ticket */}
-      <div className="min-w-0 p-4 sm:p-6">
+      <div className="min-w-0 px-4 pb-4 pt-3 sm:p-6">
         <div className="flex items-center gap-3">
           <AirlineMark carrier={offer.owner} />
           <div className="min-w-0 flex-1">
@@ -28,12 +28,13 @@ export function FlightResultCard({ offer, badge }: { offer: Offer; badge?: strin
           <div className="hidden flex-wrap justify-end gap-1.5 sm:flex">
             <Tags offer={offer} badge={badge} />
           </div>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-1.5 sm:hidden">
-          <Tags offer={offer} badge={badge} />
+          {badge ? (
+            <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-1 text-tiny font-semibold text-ink sm:hidden">{badge}</span>
+          ) : null}
+          <SaveButton saved={saved} onToggle={() => setSaved((v) => !v)} className="-mr-2 flex rounded-full sm:hidden" />
         </div>
 
-        <div className="mt-5 space-y-5">
+        <div className="mt-3 space-y-3 sm:mt-5 sm:space-y-5">
           {offer.slices.map((slice) => (
             <Leg key={slice.id} slice={slice} />
           ))}
@@ -48,14 +49,17 @@ export function FlightResultCard({ offer, badge }: { offer: Offer; badge?: strin
       </div>
 
       {/* Stub */}
-      <div className="flex items-center justify-between gap-4 p-4 sm:px-6 md:flex-col md:items-stretch md:justify-between md:py-6">
+      <div className="flex items-center justify-between gap-4 px-4 pb-4 pt-3 sm:p-4 sm:px-6 md:flex-col md:items-stretch md:justify-between md:py-6">
         <div className="md:text-right">
           <p className="text-h2 font-bold leading-tight tracking-tight text-ink">
             {money(offer.total_amount, offer.total_currency)}
           </p>
-          <p className="text-tiny text-label">Round trip, taxes included</p>
+          <p className="text-tiny text-body">
+            <span className="sm:hidden">{terms(offer)}</span>
+            <span className="hidden sm:inline">Round trip, taxes included</span>
+          </p>
           <p
-            className="mt-1.5 flex items-center gap-3 text-tiny text-body md:justify-end"
+            className="mt-1.5 hidden items-center gap-3 text-tiny text-body sm:flex md:justify-end"
             aria-label={`${bags.carryOn} cabin bag, ${bags.checked} checked bag${bags.checked === 1 ? "" : "s"} included`}
           >
             <span className="flex items-center gap-1">
@@ -70,15 +74,7 @@ export function FlightResultCard({ offer, badge }: { offer: Offer; badge?: strin
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            aria-pressed={saved}
-            aria-label={saved ? "Remove from saved" : "Save this flight"}
-            onClick={() => setSaved((v) => !v)}
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-shell ${saved ? "text-brand" : "text-ink"}`}
-          >
-            <Heart size={18} strokeWidth={1.9} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
-          </button>
+          <SaveButton saved={saved} onToggle={() => setSaved((v) => !v)} className="hidden rounded-xl bg-shell sm:flex" />
           <Link
             href={`/booking/details?offer=${offer.id}`}
             className="flex h-11 flex-1 items-center justify-center rounded-xl bg-brand px-6 text-small font-semibold text-white active:translate-y-px"
@@ -88,6 +84,27 @@ export function FlightResultCard({ offer, badge }: { offer: Offer; badge?: strin
         </div>
       </div>
     </article>
+  );
+}
+
+/** The fare in one line, for phones: "Return, 1 checked bag, refundable". */
+function terms(offer: Offer) {
+  const { checked } = includedBags(offer);
+  const bags = checked ? `${checked} checked bag${checked === 1 ? "" : "s"}` : "cabin bag only";
+  return `Return, ${bags}${rules(offer).refundable ? ", refundable" : ""}`;
+}
+
+function SaveButton({ saved, onToggle, className }: { saved: boolean; onToggle: () => void; className: string }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={saved}
+      aria-label={saved ? "Remove from saved" : "Save this flight"}
+      onClick={onToggle}
+      className={`h-11 w-11 shrink-0 items-center justify-center ${saved ? "text-brand" : "text-ink"} ${className}`}
+    >
+      <Heart size={20} strokeWidth={1.9} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
+    </button>
   );
 }
 
@@ -136,7 +153,7 @@ export function Leg({ slice }: { slice: Slice }) {
           ))}
           <Plane size={16} strokeWidth={2} aria-hidden="true" className="shrink-0 rotate-45 text-ink" />
         </div>
-        <p className={`truncate text-tiny font-semibold ${count ? "text-brand-hover" : "text-sky"}`}>
+        <p className={`truncate text-tiny font-semibold ${count ? "text-body" : "text-blue"}`}>
           {stops(slice)}
           {count ? <span className="font-normal text-label"> · {via.join(", ")}</span> : null}
         </p>

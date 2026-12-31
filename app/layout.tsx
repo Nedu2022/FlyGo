@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import { ViewTransition } from "react";
 import "./globals.css";
 import { Providers } from "./providers";
@@ -6,6 +7,22 @@ import { ScrollToTop } from "@/components/site/scroll-to-top";
 import { JsonLd } from "@/components/site/json-ld";
 import { FOOTER_CONTACT } from "@/lib/site-data";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
+
+/** Self-hosted (OFL, see app/fonts), so builds never depend on reaching Google Fonts. */
+const sans = localFont({
+  src: "./fonts/plus-jakarta-sans.woff2",
+  weight: "200 800",
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+/** Handwritten accent for a word or two in display headlines. */
+const script = localFont({
+  src: "./fonts/dancing-script-700.woff2",
+  weight: "700",
+  variable: "--font-dancing",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -34,7 +51,8 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { themeColor: "#f58634" };
+/** White browser chrome continues the white header; `cover` makes safe-area insets real. */
+export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" };
 
 /** Organization and WebSite, once for the whole site. */
 const ORGANIZATION = {
@@ -56,7 +74,7 @@ const ORGANIZATION = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className={`${sans.variable} ${script.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <JsonLd data={ORGANIZATION} />
         <Providers>

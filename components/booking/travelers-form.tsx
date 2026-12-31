@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Panel } from "@/components/booking/booking-shell";
+import { Panel, StepActions } from "@/components/booking/booking-shell";
 import { useBooking, type Passenger } from "@/components/booking/booking-context";
 import { useAuth } from "@/components/auth/auth-context";
 import { SelectField, TextField } from "@/components/auth/fields";
@@ -55,15 +55,15 @@ export function TravelersForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4 lg:gap-6">
       <Panel title="Passenger 1 · Adult">
         <p className="-mt-3 mb-5 text-small text-label">Names must match the passport.</p>
-        <div className="grid gap-4 sm:grid-cols-[120px_1fr_1fr]">
+        <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-4 sm:grid-cols-[120px_1fr_1fr]">
           <SelectField label="Title" name="title" options={TITLES} defaultValue={passenger?.title} />
           <TextField label="First name" name="given_name" required autoComplete="given-name" defaultValue={passenger?.given_name} />
-          <TextField label="Last name" name="family_name" required autoComplete="family-name" defaultValue={passenger?.family_name} />
+          <TextField label="Last name" name="family_name" required autoComplete="family-name" defaultValue={passenger?.family_name} className="col-span-2 sm:col-span-1" />
         </div>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-4 sm:grid-cols-2">
           <TextField label="Date of birth" name="born_on" type="date" required defaultValue={passenger?.born_on} />
           <SelectField label="Gender" name="gender" options={GENDERS} defaultValue={passenger?.gender} />
         </div>
@@ -101,9 +101,11 @@ export function TravelersForm() {
         </div>
       </Panel>
 
-      <PrimaryButton pending={pending} className="sm:max-w-[240px]">
-        Continue
-      </PrimaryButton>
+      <StepActions>
+        <PrimaryButton pending={pending} className="lg:max-w-[240px]">
+          Continue
+        </PrimaryButton>
+      </StepActions>
     </form>
   );
 }

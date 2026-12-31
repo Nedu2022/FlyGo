@@ -1,12 +1,12 @@
 "use client";
 
-import { SlidersHorizontal, X } from "lucide-react";
-import { useEffect, useId, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { SlidersHorizontal } from "lucide-react";
+import { useId, useState, type ReactNode } from "react";
+import { Sheet } from "@/components/ui/sheet";
 
 /**
- * Desktop: a sticky column. Phones: a "Filters" button that opens the same
- * groups in a bottom sheet, so results are the first thing on screen.
+ * Desktop: a column beside the results. Phones: a sticky row with the two
+ * filters people reach for first, and a sheet holding all of them.
  */
 export type StopsFilter = "any" | "direct" | "one";
 
@@ -22,84 +22,94 @@ type FiltersProps = {
   onToggleAirline: (airline: string) => void;
   bagsOnly: boolean;
   onBagsOnly: () => void;
+  onClear: () => void;
 };
 
 export function FiltersSidebar(props: FiltersProps) {
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [open]);
+  const { stops, onStopsChange, stopPrices, hiddenAirlines, bagsOnly, onBagsOnly, resultCount, onClear } = props;
+  const active = (stops === "any" ? 0 : 1) + (bagsOnly ? 1 : 0) + (hiddenAirlines.length ? 1 : 0);
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="fixed bottom-[calc(72px+env(safe-area-inset-bottom))] left-1/2 z-30 flex h-12 -translate-x-1/2 items-center justify-center gap-2 rounded-full bg-ink px-6 text-small font-semibold text-white shadow-[0_14px_30px_-10px_rgba(16,24,40,0.55)] lg:hidden"
-      >
-        <SlidersHorizontal size={18} strokeWidth={2} aria-hidden="true" />
-        Filters
-      </button>
+      {/* Sticks under the header, so refining never means scrolling back up. */}
+      <div className="no-scrollbar sticky top-[56px] z-30 -mx-3 flex gap-2 overflow-x-auto bg-shell px-3 py-2 sm:top-[76px] sm:-mx-8 sm:px-8 lg:hidden">
+        <FilterChip on={active > 0} onClick={() => setOpen(true)} expands>
+          <SlidersHorizontal size={16} strokeWidth={2.2} aria-hidden="true" />
+          {active ? `Filters (${active})` : "Filters"}
+        </FilterChip>
+        <FilterChip on={stops === "direct"} disabled={!stopPrices.direct} onClick={() => onStopsChange(stops === "direct" ? "any" : "direct")}>
+          Direct only
+        </FilterChip>
+        <FilterChip on={bagsOnly} onClick={onBagsOnly}>
+          Checked bag
+        </FilterChip>
+      </div>
 
       <aside className="hidden lg:block lg:w-[260px] lg:shrink-0">
         <h2 className="text-h4 font-semibold text-ink">Filters</h2>
         <FilterGroups {...props} />
       </aside>
 
-      {/* Portaled to <body>: a transformed ancestor would otherwise become the
-          fixed containing block. Stops above the bottom tab bar, which stays visible. */}
-      {open
-        ? createPortal(
-            <div
-              className="fixed inset-x-0 top-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-[45] lg:hidden"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Filters"
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Filters"
+        bodyClass="px-5"
+        footer={
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={onClear}
+              disabled={!active}
+              className="h-12 rounded-xl px-4 text-copy font-semibold text-ink disabled:opacity-40"
             >
-              <button
-                type="button"
-                aria-label="Close filters"
-                onClick={() => setOpen(false)}
-                className="animate-fade absolute inset-0 bg-ink/40"
-              />
-              <div className="animate-rise absolute inset-x-0 bottom-0 flex max-h-[calc(100%-4rem)] flex-col rounded-t-3xl bg-white shadow-[0_-12px_32px_-16px_rgba(16,24,40,0.35)]">
-                <div className="flex items-center justify-between px-5 pb-2 pt-5">
-                  <h2 className="text-h4 font-semibold text-ink">Filters</h2>
-                  <button
-                    type="button"
-                    onClick={() => setOpen(false)}
-                    aria-label="Close filters"
-                    className="flex h-9 w-9 items-center justify-center rounded-full text-ink"
-                  >
-                    <X size={18} strokeWidth={2.2} aria-hidden="true" />
-                  </button>
-                </div>
-                <div className="overflow-y-auto px-5">
-                  <FilterGroups {...props} />
-                </div>
-                <div className="p-4 shadow-[0_-8px_20px_-14px_rgba(16,24,40,0.25)]">
-                  <button
-                    type="button"
-                    onClick={() => setOpen(false)}
-                    className="h-12 w-full rounded-lg bg-sky text-copy font-semibold text-white transition-colors duration-200"
-                  >
-                    Show {props.resultCount} results
-                  </button>
-                </div>
-              </div>
-            </div>,
-            document.body,
-          )
-        : null}
+              Clear all
+            </button>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="h-12 flex-1 rounded-xl bg-brand text-copy font-semibold text-white"
+            >
+              Show {resultCount} {resultCount === 1 ? "flight" : "flights"}
+            </button>
+          </div>
+        }
+      >
+        <FilterGroups {...props} />
+      </Sheet>
     </>
+  );
+}
+
+/** A quick filter; dark while it's on. */
+export function FilterChip({
+  on,
+  onClick,
+  disabled,
+  expands = false,
+  children,
+}: {
+  on: boolean;
+  onClick: () => void;
+  disabled?: boolean;
+  /** Opens a sheet instead of toggling. */
+  expands?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={expands ? undefined : on}
+      aria-haspopup={expands ? "dialog" : undefined}
+      className={`flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-small font-semibold transition-colors duration-200 disabled:opacity-40 ${
+        on ? "bg-ink text-white" : "bg-white text-ink"
+      }`}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -125,7 +135,7 @@ function FilterGroups({ stops, onStopsChange, stopPrices, airlines, hiddenAirlin
                 aria-checked={on}
                 disabled={!price}
                 onClick={() => onStopsChange(option.value)}
-                className="flex w-full items-center gap-3 rounded-lg py-2 text-left text-copy text-ink disabled:opacity-40"
+                className="flex w-full items-center gap-3 min-h-11 rounded-lg py-2 text-left text-copy text-ink disabled:opacity-40"
               >
                 <span
                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-200 ${
@@ -149,7 +159,7 @@ function FilterGroups({ stops, onStopsChange, stopPrices, airlines, hiddenAirlin
       </FilterGroup>
 
       <FilterGroup heading="Airlines" last>
-        <ul className="space-y-4">
+        <ul className="lg:space-y-4">
           {airlines.map((airline) => (
             <li key={airline}>
               <CheckboxRow
@@ -167,9 +177,9 @@ function FilterGroups({ stops, onStopsChange, stopPrices, airlines, hiddenAirlin
 
 function FilterGroup({ heading, children, last = false }: { heading: string; children: ReactNode; last?: boolean }) {
   return (
-    <section className={`py-6 ${last ? "" : "border-b border-line"}`}>
+    <section className={`py-5 lg:py-6 ${last ? "" : "border-b border-line"}`}>
       <h3 className="text-lead font-medium text-ink">{heading}</h3>
-      <div className="pt-4">{children}</div>
+      <div className="pt-2 lg:pt-4">{children}</div>
     </section>
   );
 }
@@ -177,7 +187,7 @@ function FilterGroup({ heading, children, last = false }: { heading: string; chi
 function CheckboxRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: () => void }) {
   const id = useId();
   return (
-    <label htmlFor={id} className="flex cursor-pointer items-center gap-4 text-copy text-body">
+    <label htmlFor={id} className="flex min-h-11 cursor-pointer items-center gap-4 text-copy text-body lg:min-h-0">
       <span className="relative inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center">
         <input
           id={id}

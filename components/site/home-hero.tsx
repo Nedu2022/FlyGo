@@ -46,26 +46,27 @@ function TileBody({ tile }: { tile: Tile }) {
 
 /**
  * Home hero: the line and two actions on the left, every FLYGO service as a
- * tile grid on the right, over a slow three.js dot field.
+ * tile grid on the right, over a slow three.js dot field. Phones keep just the
+ * line, so the search below is on the first screen.
  */
 export function HomeHero() {
   return (
     <section className="relative isolate overflow-hidden">
-      <VantaDots className="absolute inset-0 -z-20" />
+      <VantaDots className="absolute inset-0 -z-20 hidden sm:block" />
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(255,255,255,0.96)_0%,rgba(255,255,255,0.75)_45%,rgba(255,255,255,0.2)_100%)] lg:bg-[linear-gradient(90deg,rgba(255,255,255,0.97)_0%,rgba(255,255,255,0.85)_38%,rgba(255,255,255,0)_70%)]"
+        className="absolute inset-0 -z-10 hidden bg-[linear-gradient(180deg,rgba(255,255,255,0.96)_0%,rgba(255,255,255,0.75)_45%,rgba(255,255,255,0.2)_100%)] sm:block lg:bg-[linear-gradient(90deg,rgba(255,255,255,0.97)_0%,rgba(255,255,255,0.85)_38%,rgba(255,255,255,0)_70%)]"
       />
 
-      <div className={`${PAGE} grid items-center gap-10 pb-12 pt-8 sm:pb-16 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14 lg:pb-24 lg:pt-20`}>
+      <div className={`${PAGE} grid items-center gap-10 pb-3 pt-3 sm:pb-16 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14 lg:pb-24 lg:pt-20`}>
         <div className="animate-rise">
-          <h1 className="text-display font-bold leading-[1.05] tracking-tight text-ink">
+          <h1 className="whitespace-nowrap text-[clamp(1.375rem,7.2vw,1.75rem)] font-bold sm:text-display leading-[1.05] tracking-tight text-ink">
             Go anywhere,
-            <br />
+            <br className="hidden sm:block" />{" "}
             <span className="font-script text-[1.25em] font-bold leading-none tracking-normal text-blue">in style.</span>
           </h1>
-          <p className="mt-4 max-w-[440px] text-lead text-body">Flights, stays and private jets. No hidden fees.</p>
-          <div className="mt-7 flex flex-wrap gap-3">
+          <p className="mt-4 hidden max-w-[440px] text-lead text-body sm:block">Flights, stays and private jets. No hidden fees.</p>
+          <div className="mt-7 hidden flex-wrap gap-3 sm:flex">
             <button
               type="button"
               onClick={() => pickTab("Flight")}
@@ -82,7 +83,7 @@ export function HomeHero() {
           </div>
         </div>
 
-        <div className="animate-rise rounded-[28px] bg-white/60 p-2.5 shadow-[0_20px_50px_-30px_rgba(16,24,40,0.35)] backdrop-blur-md sm:p-4">
+        <div className="animate-rise hidden rounded-[28px] bg-white/60 p-2.5 shadow-[0_20px_50px_-30px_rgba(16,24,40,0.35)] backdrop-blur-md sm:block sm:p-4">
           <ul className="grid grid-cols-3 gap-2 sm:gap-3">
             {TILES.map((tile) => (
               <li key={tile.label}>

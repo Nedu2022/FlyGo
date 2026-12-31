@@ -2,18 +2,20 @@ import Link from "next/link";
 import { PAGE } from "@/components/site/container";
 import { ArrowRight } from "lucide-react";
 import { RecentSearches } from "@/components/site/recent-searches";
+import { AskAiRow } from "@/components/site/ai-assistant";
 import { SearchBar } from "@/components/site/search-bar";
 import { HostIllustration, ShareIllustration } from "@/components/ui/illustrations";
 
 /** The search card, under the hero; "Start searching" scrolls here. */
 export function SearchSection() {
   return (
-    <section id="search" className={`${PAGE} scroll-mt-20`}>
-      <div className="rounded-[28px] bg-shell p-4 sm:p-6 lg:p-8">
-        <h2 className="mb-5 text-h3 font-semibold tracking-tight text-ink">Where to next?</h2>
+    <section id="search" className="mx-auto w-full max-w-[1600px] scroll-mt-20 px-3 sm:px-6 lg:px-8">
+      <div className="rounded-[28px] bg-shell p-3 pt-4 sm:p-6 lg:p-8">
+        <h2 className="mb-5 hidden text-h3 font-semibold tracking-tight text-ink sm:block">Where to next?</h2>
         <SearchBar />
         <RecentSearches />
       </div>
+      <AskAiRow />
     </section>
   );
 }
@@ -40,7 +42,7 @@ const FEATURES = [
 /** The two services that aren't a search: jet sharing and hosting. */
 export function FeatureBanners() {
   return (
-    <section className={`${PAGE} grid gap-4 pt-16 sm:grid-cols-2 lg:pt-24`}>
+    <section className={`${PAGE} grid gap-3 pt-12 sm:grid-cols-2 sm:gap-4 sm:pt-16 lg:pt-24`}>
       {FEATURES.map((f) => (
         <Link key={f.title} href={f.href} className={`flex items-center gap-4 rounded-[28px] p-5 sm:p-7 ${f.tone}`}>
           <div className="min-w-0 flex-1">

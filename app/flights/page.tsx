@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SearchSummaryBar } from "@/components/flights/search-summary-bar";
+import { TripStub } from "@/components/site/trip-stub";
 import { CinematicHero } from "@/components/site/hero";
 import { FiltersSidebar, type StopsFilter } from "@/components/flights/filters-sidebar";
 import { SortTabs, type SortMode, type SortSummary } from "@/components/flights/sort-tabs";
@@ -85,6 +86,7 @@ export default function FlightSearchPage() {
   return (
     <>
       <SiteHeader variant="solid" />
+      <div className="hidden sm:block">
       <CinematicHero
         slides={[{ src: "/images/photos/hero-sky.webp", position: "70% center" }]}
         title={
@@ -96,9 +98,18 @@ export default function FlightSearchPage() {
       >
         <SearchSummaryBar embedded />
       </CinematicHero>
+      </div>
 
-      <main className="mt-6 flex-1 bg-shell sm:mt-8">
-        <div className="mx-auto w-full max-w-[1600px] space-y-4 px-4 py-5 sm:px-8 sm:py-10 lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10 lg:space-y-0">
+      <main className="flex-1 bg-shell sm:mt-8">
+        <div className="mx-auto w-full max-w-[1600px] space-y-3 px-3 py-3 sm:space-y-4 sm:px-8 sm:py-10 lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10 lg:space-y-0">
+          <TripStub
+            title={`${SEARCH.from} to ${SEARCH.to}`}
+            codes={[OFFERS[0].slices[0].origin.iata_code, OFFERS[0].slices[0].destination.iata_code]}
+            detail={`${SEARCH.dates}, ${SEARCH.passengers}`}
+            tab="Flight"
+            initial={{ from: "Lagos (LOS)", to: "London (LHR)" }}
+          />
+
           <FiltersSidebar
             stops={stops}
             onStopsChange={setStops}
@@ -111,11 +122,12 @@ export default function FlightSearchPage() {
             }
             bagsOnly={bagsOnly}
             onBagsOnly={() => setBagsOnly((v) => !v)}
+            onClear={clear}
           />
 
-          <div className="min-w-0 space-y-4">
+          <div className="min-w-0 space-y-3 sm:space-y-4">
             <SortTabs tabs={tabs} active={sort} onChange={setSort} />
-            <p id="results" className="scroll-mt-24 px-1 text-small text-label">
+            <p id="results" className="scroll-mt-32 px-1 text-small text-label">
               {filtered.length} flights
             </p>
 

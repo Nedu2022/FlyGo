@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, Clock, MapPin, Users, Utensils } from "lucide-react";
+import { Check, ChevronLeft, Clock, MapPin, Users, Utensils } from "lucide-react";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
+import { PhotoSwiper } from "@/components/stays/photo-swiper";
 import { RatingBadge, StarRow } from "@/components/stays/stay-card";
 import { STAYS, STAY_SEARCH, cancelBy, currency, getStay, total, type Rate } from "@/lib/liteapi";
 import { day, money, nights } from "@/lib/format";
@@ -69,8 +70,16 @@ export default async function StayPage({ params }: { params: Promise<{ id: strin
       <SiteHeader variant="solid" />
       <main className="flex-1 bg-shell">
         <JsonLd data={structured} />
-        <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-8 sm:py-10">
-          <nav aria-label="Breadcrumb" className="mb-4">
+        <div className="mx-auto w-full max-w-[1440px] px-3 pb-6 sm:px-8 sm:py-10">
+          <div className="-mx-3 bg-white sm:hidden">
+            <Link href={list.href} className="inline-flex h-11 items-center gap-0.5 pl-3 pr-5 text-small font-semibold text-ink">
+              <ChevronLeft size={20} strokeWidth={2.2} aria-hidden="true" />
+              All {list.name.toLowerCase()}
+            </Link>
+            <PhotoSwiper photos={hotel.hotelImages.map((img) => img.url)} name={hotel.name} />
+          </div>
+
+          <nav aria-label="Breadcrumb" className="mb-4 hidden sm:block">
             <ol className="flex flex-wrap items-center gap-1.5 text-small text-label">
               <li>
                 <Link href="/" className="text-body">Home</Link>
@@ -85,7 +94,7 @@ export default async function StayPage({ params }: { params: Promise<{ id: strin
           </nav>
 
           {/* Photos */}
-          <div className="grid gap-2 overflow-hidden rounded-3xl sm:grid-cols-[2fr_1fr] sm:grid-rows-2 sm:h-[400px]">
+          <div className="hidden gap-2 overflow-hidden rounded-3xl sm:grid sm:grid-cols-[2fr_1fr] sm:grid-rows-2 sm:h-[400px]">
             <div className="relative aspect-[16/10] bg-steel sm:row-span-2 sm:aspect-auto">
               <Image src={main.url} alt={hotel.name} fill preload sizes="(max-width: 640px) 92vw, 680px" className="object-cover" />
             </div>
@@ -97,7 +106,7 @@ export default async function StayPage({ params }: { params: Promise<{ id: strin
           </div>
 
           {/* Overview */}
-          <div className="mt-6 rounded-3xl bg-white p-5 sm:p-7">
+          <div className="-mx-3 bg-white p-5 sm:mx-0 sm:mt-6 sm:rounded-3xl sm:p-7">
             <StarRow count={hotel.starRating} />
             <h1 className="mt-1 text-h1 font-bold tracking-tight text-ink">{hotel.name}</h1>
             <p className="mt-1 flex items-start gap-1.5 text-small text-body">
@@ -126,8 +135,8 @@ export default async function StayPage({ params }: { params: Promise<{ id: strin
           </div>
 
           {/* Rooms */}
-          <h2 className="mt-8 text-h3 font-semibold tracking-tight text-ink">Choose your room</h2>
-          <p className="mt-1 text-small text-body">
+          <h2 className="mt-8 px-1 text-h3 font-semibold tracking-tight text-ink">Choose your room</h2>
+          <p className="mt-1 px-1 text-small text-body">
             {day(STAY_SEARCH.checkin)} – {day(STAY_SEARCH.checkout)} · {NIGHTS} nights · {STAY_SEARCH.adults} adults
           </p>
 
@@ -141,17 +150,16 @@ export default async function StayPage({ params }: { params: Promise<{ id: strin
         </div>
       </main>
 
-      {/* Phones: price and a jump to rooms stay in reach, above the tab bar. */}
-      <div className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-4 bg-white px-5 py-3 shadow-[0_-8px_24px_-16px_rgba(16,24,40,0.35)] lg:hidden">
+      {/* Phones: price and a jump to rooms stay in reach, in place of the tab bar. */}
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 bg-white px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-1px_0_var(--color-line)] lg:hidden">
         <p className="text-small text-body">
           From <span className="text-h4 font-bold text-ink">{money(from, currency(hotel.roomTypes[0].rates[0]))}</span> / night
         </p>
-        <a href="#rooms" className="flex h-11 items-center rounded-xl bg-brand px-5 text-small font-semibold text-white">
+        <a href="#rooms" className="flex h-12 items-center rounded-xl bg-brand px-7 text-copy font-semibold text-white">
           See rooms
         </a>
       </div>
       <SiteFooter flush />
-      <div aria-hidden="true" className="h-[68px] lg:hidden" />
     </>
   );
 }

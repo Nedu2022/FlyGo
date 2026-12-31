@@ -182,8 +182,8 @@ export function AiAssistant() {
         role="dialog"
         aria-modal="true"
         aria-label="Ask FLYGO AI"
-        className={`absolute inset-x-0 bottom-0 flex h-[85dvh] flex-col rounded-t-3xl bg-white shadow-[0_-20px_50px_-20px_rgba(16,24,40,0.4)] transition-transform duration-300 ease-out sm:inset-x-auto sm:bottom-4 sm:right-4 sm:top-4 sm:h-auto sm:w-[420px] sm:rounded-3xl ${
-          open ? "translate-y-0 sm:translate-x-0" : "translate-y-full sm:translate-x-[110%] sm:translate-y-0"
+        className={`absolute inset-x-0 bottom-0 flex h-[85dvh] flex-col rounded-t-3xl bg-white transition-transform duration-300 ease-out sm:inset-x-auto sm:bottom-4 sm:right-4 sm:top-4 sm:h-auto sm:w-[420px] sm:rounded-3xl ${
+          open ? "translate-y-0 shadow-[0_-20px_50px_-20px_rgba(16,24,40,0.4)] sm:translate-x-0" : "translate-y-full sm:translate-x-[110%] sm:translate-y-0"
         }`}
       >
         <header className="flex items-center justify-between px-5 py-4">
@@ -275,6 +275,24 @@ export function AiAssistant() {
   );
 }
 
+/** The same prompt on phones, in the page rather than floating over the search. */
+export function AskAiRow() {
+  return (
+    <button
+      type="button"
+      onClick={() => openAssistant()}
+      className="mt-3 flex min-h-[60px] w-full items-center gap-3 rounded-2xl border border-line px-4 text-left sm:hidden"
+    >
+      <AiMark size={22} className="shrink-0" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-copy font-semibold text-ink">Not sure yet? Ask AI</span>
+        <span className="block truncate text-small text-body">Try “{SUGGESTIONS[2]}”</span>
+      </span>
+      <ArrowRight size={18} strokeWidth={2} aria-hidden="true" className="shrink-0 text-ink" />
+    </button>
+  );
+}
+
 /** Kayak-style floating prompt on the home page; cycles through example questions. */
 export function AskAiPill() {
   const [i, setI] = useState(0);
@@ -286,7 +304,7 @@ export function AskAiPill() {
     <button
       type="button"
       onClick={() => openAssistant()}
-      className="fixed bottom-[calc(72px+env(safe-area-inset-bottom))] left-5 right-5 z-30 rounded-full bg-[linear-gradient(90deg,#f58634,#f472b6,#56ace9)] p-[1.5px] shadow-[0_14px_34px_-14px_rgba(16,24,40,0.45)] sm:right-auto sm:w-[400px] lg:bottom-6 lg:left-6"
+      className="fixed bottom-[calc(84px+env(safe-area-inset-bottom))] left-5 right-5 z-30 hidden rounded-full bg-[linear-gradient(90deg,#f58634,#f472b6,#56ace9)] p-[1.5px] shadow-[0_14px_34px_-14px_rgba(16,24,40,0.45)] sm:right-auto sm:block sm:w-[400px] lg:bottom-6 lg:left-6"
     >
       <span className="flex h-11 items-center gap-2.5 rounded-full bg-white px-4 text-left sm:h-14 sm:gap-3 sm:px-5">
         <AiMark size={20} className="shrink-0" />

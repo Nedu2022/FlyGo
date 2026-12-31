@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, Minus, Plus, User } from "lucide-react";
+import { Sheet } from "@/components/ui/sheet";
 
 const CABINS = ["Economy", "Premium", "Business", "First"] as const;
 
@@ -71,7 +72,7 @@ export function TravellersField({
     : ROWS.filter((row) => (flight ? !row.stay : !row.flight));
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || sheet) return;
     const place = () => {
       const rect = trigger.current?.getBoundingClientRect();
       if (!rect) return;
@@ -95,7 +96,7 @@ export function TravellersField({
       document.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", place);
     };
-  }, [open]);
+  }, [open, sheet]);
 
   const step = (key: keyof Counts, delta: number, min: number, max: number) => {
     const next = { ...counts, [key]: Math.min(max, Math.max(min, counts[key] + delta)) };
@@ -103,6 +104,74 @@ export function TravellersField({
     if (next.infants > next.adults) next.infants = next.adults;
     setCounts(next);
   };
+
+  const controls = (
+    <>
+      <ul className="space-y-4">
+        {rows.map((row) => (
+          <li key={row.key} className="flex items-center justify-between gap-4">
+            <span>
+              <span className="block text-copy font-medium text-ink">{row.label}</span>
+              {row.note ? <span className="block text-small text-label">{row.note}</span> : null}
+            </span>
+            <span className="flex items-center gap-3">
+              <Stepper
+                label={`Fewer ${row.label.toLowerCase()}`}
+                disabled={counts[row.key] <= row.min}
+                onClick={() => step(row.key, -1, row.min, row.max)}
+              >
+                <Minus size={16} strokeWidth={2.4} aria-hidden="true" />
+              </Stepper>
+              <span className="w-5 text-center text-copy font-medium text-ink" aria-live="polite">
+                {counts[row.key]}
+              </span>
+              <Stepper
+                label={`More ${row.label.toLowerCase()}`}
+                disabled={
+                  counts[row.key] >= row.max || (row.key === "infants" && counts.infants >= counts.adults)
+                }
+                onClick={() => step(row.key, 1, row.min, row.max)}
+              >
+                <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
+              </Stepper>
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      {flight ? (
+        <div className="mt-5">
+          <p className="text-small font-medium text-ink">Cabin</p>
+          <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Cabin class">
+            {CABINS.map((item) => (
+              <button
+                key={item}
+                type="button"
+                role="radio"
+                aria-checked={cabin === item}
+                onClick={() => setCabin(item)}
+                className={`h-11 rounded-xl px-3 text-small font-semibold ${
+                  cabin === item ? "bg-ink text-white" : "bg-shell text-ink"
+                }`}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+
+  const done = (
+    <button
+      type="button"
+      onClick={() => setOpen(false)}
+      className="h-12 w-full rounded-xl bg-brand text-copy font-semibold text-white"
+    >
+      Done
+    </button>
+  );
 
   return (
     <>
@@ -134,91 +203,22 @@ export function TravellersField({
         />
       </button>
 
-      {open && coords
+      <Sheet open={open && sheet} onClose={() => setOpen(false)} title={title} footer={done}>
+        <div className="pt-2">{controls}</div>
+      </Sheet>
+
+      {open && !sheet && coords
         ? createPortal(
-            <>
-              {sheet ? (
-                <div
-                  aria-hidden="true"
-                  className="animate-fade fixed inset-0 z-[99] bg-ink/40"
-                  onClick={() => setOpen(false)}
-                />
-              ) : null}
-              <div
-                ref={panel}
-                role="dialog"
-                aria-label={title}
-                style={sheet ? undefined : { position: "absolute", top: coords.top, left: coords.left, zIndex: 100 }}
-                className={
-                  sheet
-                    ? "animate-rise fixed inset-x-0 bottom-0 z-[100] rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
-                    : "animate-fade w-[min(340px,calc(100vw-1rem))] rounded-2xl bg-white p-5 shadow-[0_24px_48px_-16px_rgba(16,24,40,0.35)] ring-1 ring-black/5"
-                }
-              >
-                {sheet ? <p className="mb-5 text-h4 font-semibold text-ink">{title}</p> : null}
-                <ul className="space-y-4">
-                  {rows.map((row) => (
-                    <li key={row.key} className="flex items-center justify-between gap-4">
-                      <span>
-                        <span className="block text-copy font-medium text-ink">{row.label}</span>
-                        {row.note ? <span className="block text-small text-label">{row.note}</span> : null}
-                      </span>
-                      <span className="flex items-center gap-3">
-                        <Stepper
-                          label={`Fewer ${row.label.toLowerCase()}`}
-                          disabled={counts[row.key] <= row.min}
-                          onClick={() => step(row.key, -1, row.min, row.max)}
-                        >
-                          <Minus size={16} strokeWidth={2.4} aria-hidden="true" />
-                        </Stepper>
-                        <span className="w-5 text-center text-copy font-medium text-ink" aria-live="polite">
-                          {counts[row.key]}
-                        </span>
-                        <Stepper
-                          label={`More ${row.label.toLowerCase()}`}
-                          disabled={
-                            counts[row.key] >= row.max || (row.key === "infants" && counts.infants >= counts.adults)
-                          }
-                          onClick={() => step(row.key, 1, row.min, row.max)}
-                        >
-                          <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
-                        </Stepper>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-
-                {flight ? (
-                  <div className="mt-5">
-                    <p className="text-small font-medium text-ink">Cabin</p>
-                    <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Cabin class">
-                      {CABINS.map((item) => (
-                        <button
-                          key={item}
-                          type="button"
-                          role="radio"
-                          aria-checked={cabin === item}
-                          onClick={() => setCabin(item)}
-                          className={`h-10 rounded-xl px-3 text-small font-semibold ${
-                            cabin === item ? "bg-ink text-white" : "bg-shell text-ink"
-                          }`}
-                        >
-                          {item}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  className="mt-5 h-11 w-full rounded-xl bg-brand text-copy font-semibold text-white"
-                >
-                  Done
-                </button>
-              </div>
-            </>,
+            <div
+              ref={panel}
+              role="dialog"
+              aria-label={title}
+              style={{ position: "absolute", top: coords.top, left: coords.left, zIndex: 100 }}
+              className="animate-fade w-[min(340px,calc(100vw-1rem))] rounded-2xl bg-white p-5 shadow-[0_24px_48px_-16px_rgba(16,24,40,0.35)] ring-1 ring-black/5"
+            >
+              {controls}
+              <div className="mt-5">{done}</div>
+            </div>,
             document.body,
           )
         : null}
@@ -243,7 +243,7 @@ function Stepper({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="flex h-9 w-9 items-center justify-center rounded-full bg-shell text-ink disabled:opacity-35"
+      className="flex h-11 w-11 items-center justify-center rounded-full bg-shell text-ink disabled:opacity-35"
     >
       {children}
     </button>

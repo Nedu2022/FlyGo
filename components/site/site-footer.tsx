@@ -7,18 +7,19 @@ import { FOOTER_BLURB, FOOTER_LINKS, FOOTER_SOCIALS } from "@/lib/site-data";
  * Light footer: tagline, socials and copyright on the left, link columns on
  * the right, and the wordmark set huge along the bottom with a golden-hour
  * skyline showing through the letters. `flush` drops the top gap for pages whose
- * content ends on a tinted panel.
+ * content ends on a tinted panel. Phones skip the service links, which the tab
+ * bar and menu already carry.
  */
 export function SiteFooter({ flush = false }: { flush?: boolean }) {
   return (
     <>
       <footer
-        className={`overflow-hidden bg-shell text-ink ${flush ? "" : "mt-20 lg:mt-28"}`}
+        className={`overflow-hidden bg-shell text-ink ${flush ? "" : "mt-12 sm:mt-20 lg:mt-28"}`}
       >
-        <div className="mx-auto grid w-full max-w-[1600px] gap-10 px-6 pt-10 sm:gap-12 sm:px-10 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-20 lg:px-16 lg:pt-16">
+        <div className="mx-auto grid w-full max-w-[1600px] gap-8 px-5 pt-10 sm:gap-12 sm:px-10 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-20 lg:px-16 lg:pt-16">
           <div>
             <p className="max-w-[420px] text-lead text-ink">{FOOTER_BLURB}</p>
-            <div className="mt-7 flex gap-3">
+            <div className="mt-7 flex gap-3 empty:hidden">
               {FOOTER_SOCIALS.filter((social) => social.href).map((social) => (
                 <SocialIcon
                   key={social.name}
@@ -38,7 +39,7 @@ export function SiteFooter({ flush = false }: { flush?: boolean }) {
             className="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-3 sm:gap-y-10 lg:gap-x-16"
           >
             {FOOTER_LINKS.map((column, index) => (
-              <div key={column.heading} className={index === 0 ? "row-span-2 sm:row-span-1" : ""}>
+              <div key={column.heading} className={index === 0 ? "hidden sm:block" : ""}>
                 <h3 className="text-copy font-semibold text-ink sm:text-lead">
                   {column.heading}
                 </h3>
@@ -89,7 +90,9 @@ export function SiteFooter({ flush = false }: { flush?: boolean }) {
             </text>
           </svg>
         </div>
-        <div className="h-6 lg:h-10" />
+        {/* Room for the floating tab or action bar, inside the footer so its grey
+            runs to the bottom of the page. */}
+        <div className="h-[calc(96px+env(safe-area-inset-bottom))] lg:h-10" />
       </footer>
       <BottomNav />
       <AiAssistant />

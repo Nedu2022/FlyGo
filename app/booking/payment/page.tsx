@@ -11,7 +11,7 @@ export default function BookingPaymentPage() {
   const router = useRouter();
   const { offer, total } = useBooking();
   return (
-    <BookingShell step={3} aside={<FareSummary />}>
+    <BookingShell step={3} summary={{ label: "Total", value: money(total, offer.total_currency), title: "Price details" }} back={{ href: "/booking/services" }} aside={<FareSummary />}>
       <PaymentForm amount={money(total, offer.total_currency)} onPaid={() => router.push("/booking/confirmed")} />
     </BookingShell>
   );

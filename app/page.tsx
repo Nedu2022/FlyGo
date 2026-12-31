@@ -14,7 +14,7 @@ export default function HomePage() {
       <SearchSection />
       <OffersSection />
       <FeatureBanners />
-      <div className="h-16 lg:h-24" />
+      <div className="hidden h-16 sm:block lg:h-24" />
       <SiteFooter />
       <AskAiPill />
     </>
