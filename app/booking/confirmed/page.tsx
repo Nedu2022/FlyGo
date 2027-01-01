@@ -18,7 +18,7 @@ function reference(id: string) {
 }
 
 export default function BookingConfirmedPage() {
-  const { offer, passenger, seat, bags, total } = useBooking();
+  const { offer, seller, passenger, seat, bags, total } = useBooking();
   const name = passenger ? `${passenger.given_name} ${passenger.family_name}` : "Traveller";
 
   return (
@@ -44,6 +44,7 @@ export default function BookingConfirmedPage() {
       </div>
 
       <dl className="mt-6 space-y-2.5 border-t border-line pt-5">
+        <DetailRow label="Booked with" value={seller.name} />
         <DetailRow label="Passenger" value={name} />
         <DetailRow label="Seat" value={seat ? seat.designator : "At check-in"} />
         <DetailRow label="Checked bags" value={includedBags(offer).checked + bags} />

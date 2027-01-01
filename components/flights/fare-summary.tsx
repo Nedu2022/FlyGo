@@ -7,9 +7,10 @@ import { money } from "@/lib/format";
 
 /** Price breakdown and fare rules from the Duffel offer, beside every step. */
 export function FareSummary() {
-  const { offer, bags, seat, total } = useBooking();
+  const { offer, seller, fare, bags, seat, total } = useBooking();
   const currency = offer.total_currency;
   const bag = offer.available_services[0];
+  const tax = Number(offer.tax_amount);
   const included = includedBags(offer);
   const { refund_before_departure: refund, change_before_departure: change } = offer.conditions;
   const { refundable, changeable } = rules(offer);
@@ -18,10 +19,13 @@ export function FareSummary() {
   return (
     <div className="rounded-2xl bg-white p-5 sm:p-6">
       <h2 className="text-h4 font-semibold text-ink">Price</h2>
+      <p className="mt-1 text-small text-body">
+        From <span className="font-semibold text-ink">{seller.name}</span>
+      </p>
 
       <dl className="mt-4 space-y-2.5 text-small">
-        <Row label="Fare, 1 adult" value={money(offer.base_amount, currency)} />
-        <Row label="Taxes and fees" value={money(offer.tax_amount, currency)} />
+        <Row label="Fare, 1 adult" value={money(fare - tax, currency)} />
+        <Row label="Taxes and fees" value={money(tax, currency)} />
         {bags ? <Row label={`Checked bag × ${bags}`} value={money(bags * Number(bag.total_amount), currency)} /> : null}
         {seat ? <Row label={`Seat ${seat.designator}`} value={seat.amount ? money(seat.amount, currency) : "Free"} /> : null}
       </dl>

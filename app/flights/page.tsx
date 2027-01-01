@@ -10,10 +10,11 @@ import { FiltersSidebar, type StopsFilter } from "@/components/flights/filters-s
 import { SortTabs, type SortMode, type SortSummary } from "@/components/flights/sort-tabs";
 import { FlightResultCard } from "@/components/flights/flight-result-card";
 import { Pagination, scrollToList } from "@/components/ui/pagination";
+import { AGENCIES, cheapestQuote } from "@/lib/agencies";
 import { OFFERS, SEARCH, includedBags, type Offer } from "@/lib/duffel";
 import { duration, minutes, money } from "@/lib/format";
 
-const price = (o: Offer) => Number(o.total_amount);
+const price = (o: Offer) => cheapestQuote(o).amount;
 const travelMinutes = (o: Offer) => o.slices.reduce((sum, s) => sum + minutes(s.duration), 0);
 const maxStops = (o: Offer) => Math.max(...o.slices.map((s) => s.segments.length - 1));
 
@@ -61,7 +62,7 @@ export default function FlightSearchPage() {
     return {
       mode,
       label: mode[0].toUpperCase() + mode.slice(1),
-      price: top ? money(top.total_amount, top.total_currency) : "—",
+      price: top ? money(price(top), top.total_currency) : "—",
       duration: top ? duration(top.slices[0].duration) : "",
     };
   });
@@ -128,7 +129,7 @@ export default function FlightSearchPage() {
           <div className="min-w-0 space-y-3 sm:space-y-4">
             <SortTabs tabs={tabs} active={sort} onChange={setSort} />
             <p id="results" className="scroll-mt-32 px-1 text-small text-label">
-              {filtered.length} flights
+              {filtered.length} flights · prices from {AGENCIES.length} companies
             </p>
 
             {sorted.length ? (

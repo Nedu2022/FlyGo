@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
+import { quoteFor, type Agency } from "@/lib/agencies";
 import { getOffer, type Offer } from "@/lib/duffel";
 
 /** Duffel's passenger fields for creating an order. */
@@ -18,6 +19,9 @@ export type Passenger = {
 
 type BookingState = {
   offer: Offer;
+  /** Company the traveller picked on the results page, and that company's fare. */
+  seller: Agency;
+  fare: number;
   passenger: Passenger | null;
   setPassenger: (p: Passenger) => void;
   /** Extra checked bags bought on top of the fare. */
@@ -34,9 +38,15 @@ const BookingContext = createContext<BookingState | null>(null);
 /** Holds the flight booking across the steps (lives in app/booking/layout). */
 export function BookingProvider({ children }: { children: ReactNode }) {
   // The results page links here with ?offer=…; later steps keep the stored id.
-  const param = useSearchParams().get("offer");
+  const params = useSearchParams();
+  const param = params.get("offer");
+  const agencyParam = params.get("agency");
   const [stored, setStored] = useState("");
   const offerId = param ?? stored;
+  // Later steps drop the query string; keep the company chosen on the results page.
+  const [agencyStored, setAgencyStored] = useState("flygo");
+  if (agencyParam && agencyParam !== agencyStored) setAgencyStored(agencyParam);
+  const agencyId = agencyParam ?? agencyStored;
   const [passenger, setPassenger] = useState<Passenger | null>(null);
   const [bags, setBags] = useState(0);
   const [seat, setSeat] = useState<BookingState["seat"]>(null);
@@ -51,10 +61,13 @@ export function BookingProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<BookingState>(() => {
     const offer = getOffer(offerId);
+    const chosen = quoteFor(offer, agencyId);
     const bagPrice = Number(offer.available_services[0]?.total_amount ?? 0);
     const extrasTotal = bags * bagPrice + (seat?.amount ?? 0);
     return {
       offer,
+      seller: chosen.agency,
+      fare: chosen.amount,
       passenger,
       setPassenger,
       bags,
@@ -62,9 +75,9 @@ export function BookingProvider({ children }: { children: ReactNode }) {
       seat,
       setSeat,
       extrasTotal,
-      total: Number(offer.total_amount) + extrasTotal,
+      total: chosen.amount + extrasTotal,
     };
-  }, [offerId, passenger, bags, seat]);
+  }, [offerId, agencyId, passenger, bags, seat]);
 
   return <BookingContext.Provider value={value}>{children}</BookingContext.Provider>;
 }

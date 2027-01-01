@@ -3,6 +3,8 @@
 import { Briefcase, Heart, Luggage, Plane } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { AgencyQuotes } from "@/components/flights/agency-quotes";
+import { cheapestQuote } from "@/lib/agencies";
 import { includedBags, layovers, rules, stops, type Carrier, type Offer, type Slice } from "@/lib/duffel";
 import { clock, dayShift, duration, money } from "@/lib/format";
 
@@ -14,9 +16,11 @@ import { clock, dayShift, duration, money } from "@/lib/format";
 export function FlightResultCard({ offer, badge }: { offer: Offer; badge?: string }) {
   const [saved, setSaved] = useState(false);
   const bags = includedBags(offer);
+  const best = cheapestQuote(offer);
 
   return (
-    <article className="relative grid rounded-3xl bg-white shadow-[0_1px_2px_rgba(16,24,40,0.05),0_10px_28px_-18px_rgba(16,24,40,0.3)] md:grid-cols-[minmax(0,1fr)_auto_220px]">
+    <article className="relative rounded-3xl bg-white shadow-[0_1px_2px_rgba(16,24,40,0.05),0_10px_28px_-18px_rgba(16,24,40,0.3)]">
+      <div className="grid md:grid-cols-[minmax(0,1fr)_auto_220px]">
       {/* Ticket */}
       <div className="min-w-0 px-4 pb-4 pt-3 sm:p-6">
         <div className="flex items-center gap-3">
@@ -52,11 +56,11 @@ export function FlightResultCard({ offer, badge }: { offer: Offer; badge?: strin
       <div className="flex items-center justify-between gap-4 px-4 pb-4 pt-3 sm:p-4 sm:px-6 md:flex-col md:items-stretch md:justify-between md:py-6">
         <div className="md:text-right">
           <p className="text-h2 font-bold leading-tight tracking-tight text-ink">
-            {money(offer.total_amount, offer.total_currency)}
+            {money(best.amount, offer.total_currency)}
           </p>
           <p className="text-tiny text-body">
             <span className="sm:hidden">{terms(offer)}</span>
-            <span className="hidden sm:inline">Round trip, taxes included</span>
+            <span className="hidden sm:inline">From {best.agency.name}</span>
           </p>
           <p
             className="mt-1.5 hidden items-center gap-3 text-tiny text-body sm:flex md:justify-end"
@@ -76,13 +80,15 @@ export function FlightResultCard({ offer, badge }: { offer: Offer; badge?: strin
         <div className="flex shrink-0 items-center gap-2">
           <SaveButton saved={saved} onToggle={() => setSaved((v) => !v)} className="hidden rounded-xl bg-shell sm:flex" />
           <Link
-            href={`/booking/details?offer=${offer.id}`}
+            href={`/booking/details?offer=${offer.id}&agency=${best.agency.id}`}
             className="flex h-11 flex-1 items-center justify-center rounded-xl bg-brand px-6 text-small font-semibold text-white active:translate-y-px"
           >
             Select
           </Link>
         </div>
       </div>
+      </div>
+      <AgencyQuotes offer={offer} />
     </article>
   );
 }
