@@ -1,9 +1,11 @@
 import { STAYS, STAY_SEARCH, cheapest, total } from "@/lib/liteapi";
+import { cheapestQuote } from "@/lib/agencies";
+import { findOffer, stops } from "@/lib/duffel";
 import { nights } from "@/lib/format";
 
 /**
- * Discounted offers for the home page, one list per service. Flight and jet
- * deals are sample fares until Duffel and Jettly feeds are wired; stay deals
+ * Discounted offers for the home page, one list per service. Flight deals
+ * come from the sample Duffel offers, jet deals are sample fares; stay deals
  * come from the LiteAPI sample data with its cheapest rate.
  */
 export type OfferKind = "flights" | "hotels" | "apartments" | "jets" | "shared";
@@ -26,15 +28,36 @@ export type HomeOffer = {
 };
 
 const P = (name: string) => `/images/photos/${name}.webp`;
-const logo = (code: string) => `https://assets.duffel.com/img/airlines/for-light-background/full-color-logo/${code}.svg`;
+
+const DEAL_DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
+/** A flight deal, priced from the offer it opens so the two always agree. */
+function flightDeal(id: string, image: string, off: number): HomeOffer {
+  const offer = findOffer(id)!;
+  const [out, back] = offer.slices;
+  const date = (at: string) => DEAL_DAY.format(new Date(`${at.slice(0, 10)}T00:00:00Z`));
+  const price = cheapestQuote(offer).amount;
+  return {
+    id,
+    title: `${out.origin.city_name} → ${out.destination.city_name}`,
+    subtitle: `${offer.owner.name} · ${stops(out).toLowerCase()}`,
+    meta: `${date(out.segments[0].departing_at)} – ${date(back.segments[0].departing_at)} · return`,
+    image: P(image),
+    price,
+    was: Math.round(price / (1 - off)),
+    unit: "return",
+    href: `/flights/${id}`,
+    logo: offer.owner.logo_symbol_url,
+  };
+}
 
 const FLIGHTS: HomeOffer[] = [
-  { id: "yyz-dxb", title: "Toronto → Dubai", subtitle: "Emirates · direct", meta: "Jan 12 – Jan 26 · return", image: P("dubai"), price: 899, was: 1290, unit: "return", href: "/flights", logo: logo("EK") },
-  { id: "los-lhr", title: "Lagos → London", subtitle: "Virgin Atlantic · direct", meta: "Dec 15 – Jan 9 · return", image: P("london"), price: 742, was: 1096, unit: "return", href: "/flights", logo: logo("VS") },
-  { id: "acc-jfk", title: "Accra → New York", subtitle: "Delta · direct", meta: "Feb 3 – Feb 17 · return", image: P("new-york"), price: 980, was: 1340, unit: "return", href: "/flights", logo: logo("DL") },
-  { id: "abv-cdg", title: "Abuja → Paris", subtitle: "Air France · direct", meta: "Mar 6 – Mar 14 · return", image: P("paris"), price: 655, was: 910, unit: "return", href: "/flights", logo: logo("AF") },
-  { id: "lhr-cpt", title: "London → Cape Town", subtitle: "British Airways · direct", meta: "Jan 20 – Feb 2 · return", image: P("cape-town"), price: 712, was: 980, unit: "return", href: "/flights", logo: logo("BA") },
-  { id: "los-lis", title: "Lagos → Lisbon", subtitle: "TAP Air Portugal · 1 stop", meta: "Apr 2 – Apr 11 · return", image: P("lisbon"), price: 598, was: 760, unit: "return", href: "/flights", logo: logo("TP") },
+  flightDeal("EK_DXB_LOS_2027-02-09_2027-02-23", "dubai", 0.3),
+  flightDeal("VS_LOS_LHR_2027-02-16_2027-03-02", "london", 0.32),
+  flightDeal("DL_ACC_JFK_2027-03-03_2027-03-17", "new-york", 0.27),
+  flightDeal("AF_ABV_CDG_2027-03-06_2027-03-14", "paris", 0.28),
+  flightDeal("BA_LHR_CPT_2027-02-20_2027-03-06", "cape-town", 0.27),
+  flightDeal("TP_LOS_LIS_2027-04-02_2027-04-11", "lisbon", 0.21),
 ];
 
 const NIGHTS = nights(STAY_SEARCH.checkin, STAY_SEARCH.checkout);

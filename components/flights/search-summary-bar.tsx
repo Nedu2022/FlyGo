@@ -5,11 +5,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DateField } from "@/components/ui/calendar";
 import { TravellersField } from "@/components/site/travellers-field";
-import { PlaceInput } from "@/components/site/place-input";
-import { SEARCH as TRIP } from "@/lib/duffel";
+import { PlaceInput, splitPlace } from "@/components/site/place-input";
+import { flightsHref, isoDay } from "@/lib/flight-search";
+import { useTripDates } from "@/lib/use-trip-dates";
 import { findCity } from "@/lib/jet-data";
 
 const SUMMARY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+/** The flight search on screen, for the form to start from. */
+export type TripFields = { from: string; to: string; depart: string; return?: string };
 export type CompactSearchMode = "flight" | "stay" | "jet";
 
 /**
@@ -24,25 +27,28 @@ export function SearchSummaryBar({
   mode = "flight",
   initialStayType = "hotel",
   initialJetType = "private",
+  initial,
 }: {
   embedded?: boolean;
   compact?: boolean;
   mode?: CompactSearchMode;
   initialStayType?: "hotel" | "apartment";
   initialJetType?: "private" | "shared";
+  initial?: TripFields;
 }) {
   const router = useRouter();
-  const [from, setFrom] = useState(TRIP.from);
-  const [to, setTo] = useState(TRIP.to);
-  const [trip, setTrip] = useState(TRIP.trip);
-  const [departure, setDeparture] = useState(() => new Date(2026, 11, 15));
-  const [returnDate, setReturnDate] = useState(() => new Date(2027, 0, 9));
+  const [from, setFrom] = useState(initial?.from ?? "Lagos (LOS)");
+  const [to, setTo] = useState(initial?.to ?? "");
+  const [trip, setTrip] = useState(initial && !initial.return ? "One-way" : "Round-Trip");
+  const { departure, setDeparture, returnDate, setReturnDate } = useTripDates(initial);
   const [where, setWhere] = useState("London");
   const [stayType, setStayType] = useState<"hotel" | "apartment">(initialStayType);
   const [jetType, setJetType] = useState<"private" | "shared">(initialJetType);
   const oneWay = trip !== "Round-Trip";
   // Phones open on a one-line summary; the full form unfolds on demand.
   const [editing, setEditing] = useState(false);
+  const searchFlights = () =>
+    router.push(flightsHref({ from, to, depart: isoDay(departure), return: oneWay ? undefined : isoDay(returnDate) }));
 
   if (compact) {
     return (
@@ -55,7 +61,7 @@ export function SearchSummaryBar({
             const code = (value: string) => value.match(/\(([A-Z]{3})\)/i)?.[1] ?? findCity(value)?.code ?? value;
             router.push(`/private-jets?from=${encodeURIComponent(code(from))}&to=${encodeURIComponent(code(to))}${jetType === "shared" ? "#share" : ""}`);
           } else {
-            router.push("/flights");
+            searchFlights();
           }
         }}
         className="flex min-w-0 items-center gap-1.5"
@@ -155,11 +161,11 @@ export function SearchSummaryBar({
           <Search size={18} strokeWidth={2} aria-hidden="true" className="shrink-0 text-ink" />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-copy font-medium text-ink">
-              {from} → {to}
+              {splitPlace(from).city} → {splitPlace(to).city || "Where to?"}
             </span>
             <span className="block truncate text-tiny text-label">
               {SUMMARY.format(departure)}
-              {oneWay ? "" : ` – ${SUMMARY.format(returnDate)}`} · {TRIP.passengers}
+              {oneWay ? ", one-way" : ` – ${SUMMARY.format(returnDate)}`}
             </span>
           </span>
           <span className="shrink-0 text-small font-medium text-sky">{editing ? "Close" : "Edit"}</span>
@@ -169,7 +175,7 @@ export function SearchSummaryBar({
           data-page-search
           onSubmit={(event) => {
             event.preventDefault();
-            router.push("/flights");
+            searchFlights();
           }}
           className={`mt-3 flex-col gap-3 rounded-2xl bg-white p-3 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.6)] lg:mt-0 lg:flex lg:flex-row lg:items-center lg:gap-2 ${
             editing ? "animate-fade flex" : "hidden"
@@ -177,19 +183,9 @@ export function SearchSummaryBar({
         >
           <NotchedField label="From – To" className="lg:flex-1">
             <div className="flex items-center gap-2">
-              <input
-                value={from}
-                onChange={(event) => setFrom(event.target.value)}
-                aria-label="From"
-                className="min-w-0 flex-1 bg-transparent text-copy text-ink outline-none"
-              />
+              <PlaceInput value={from} onChange={setFrom} label="From" placeholderPrefix="From?" className="text-copy" />
               <span className="text-copy text-ink">–</span>
-              <input
-                value={to}
-                onChange={(event) => setTo(event.target.value)}
-                aria-label="To"
-                className="min-w-0 flex-1 bg-transparent text-copy text-ink outline-none"
-              />
+              <PlaceInput value={to} onChange={setTo} label="To" placeholderPrefix="To?" className="text-copy" />
               <button
                 type="button"
                 aria-label="Swap origin and destination"

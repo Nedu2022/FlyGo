@@ -79,7 +79,7 @@ export function OffersSection() {
   );
 }
 
-function OfferCard({ offer }: { offer: HomeOffer }) {
+export function OfferCard({ offer }: { offer: HomeOffer }) {
   return (
     <Link href={offer.href} className="block h-full rounded-[24px] bg-shell p-2">
       <div className="relative aspect-[4/3] overflow-hidden rounded-[18px] bg-steel">

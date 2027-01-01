@@ -1,44 +1,64 @@
 "use client";
 
-import { Briefcase, Heart, Luggage, Plane } from "lucide-react";
+import { Briefcase, ChevronRight, Heart, Luggage, Plane } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { AgencyQuotes } from "@/components/flights/agency-quotes";
-import { cheapestQuote } from "@/lib/agencies";
+import { quotes } from "@/lib/agencies";
 import { includedBags, layovers, rules, stops, type Carrier, type Offer, type Slice } from "@/lib/duffel";
 import { clock, dayShift, duration, money } from "@/lib/format";
 
 /**
- * One Duffel offer as a boarding pass: airline and both slices on the
- * ticket, a perforated tear line, and the fare on the stub. The tear runs
- * vertically on desktop and across the card on phones.
+ * One airline on the route; tapping it opens its prices. Phones get a short
+ * row so several airlines can be compared on one screen. Wider screens get a
+ * boarding pass: both slices on the ticket, a tear line, the fare on the stub.
  */
 export function FlightResultCard({ offer, badge }: { offer: Offer; badge?: string }) {
   const [saved, setSaved] = useState(false);
   const bags = includedBags(offer);
-  const best = cheapestQuote(offer);
+  const prices = quotes(offer);
 
   return (
     <article className="relative rounded-3xl bg-white shadow-[0_1px_2px_rgba(16,24,40,0.05),0_10px_28px_-18px_rgba(16,24,40,0.3)]">
-      <div className="grid md:grid-cols-[minmax(0,1fr)_auto_220px]">
+      <Link
+        href={`/flights/${offer.id}`}
+        className="block rounded-3xl p-4 active:bg-shell focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue sm:hidden"
+      >
+        <span className="flex items-center gap-3">
+          <AirlineMark carrier={offer.owner} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-copy font-bold text-ink">{offer.owner.name}</span>
+            <span className="block truncate text-tiny text-body">{badge ? <b className="font-semibold text-ink">{badge}, </b> : null}{prices.length} prices</span>
+          </span>
+          <span className="shrink-0 text-right">
+            <span className="block text-tiny text-body">From</span>
+            <span className="block text-h3 font-extrabold leading-tight tabular-nums tracking-tight text-ink">
+              {money(prices[0].amount, offer.total_currency)}
+            </span>
+          </span>
+          <ChevronRight size={20} strokeWidth={2.2} aria-hidden="true" className="-mr-1 shrink-0 text-label" />
+        </span>
+        <span className="mt-3 block space-y-1.5">
+          {offer.slices.map((slice) => (
+            <LegLine key={slice.id} slice={slice} />
+          ))}
+        </span>
+      </Link>
+
+      <div className="hidden sm:grid md:grid-cols-[minmax(0,1fr)_auto_220px]">
       {/* Ticket */}
-      <div className="min-w-0 px-4 pb-4 pt-3 sm:p-6">
+      <div className="min-w-0 p-6">
         <div className="flex items-center gap-3">
           <AirlineMark carrier={offer.owner} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-copy font-medium text-ink">{offer.owner.name}</p>
             <p className="truncate text-tiny text-label">{offer.slices[0].fare_brand_name}</p>
           </div>
-          <div className="hidden flex-wrap justify-end gap-1.5 sm:flex">
+          <div className="flex flex-wrap justify-end gap-1.5">
             <Tags offer={offer} badge={badge} />
           </div>
-          {badge ? (
-            <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-1 text-tiny font-semibold text-ink sm:hidden">{badge}</span>
-          ) : null}
-          <SaveButton saved={saved} onToggle={() => setSaved((v) => !v)} className="-mr-2 flex rounded-full sm:hidden" />
         </div>
 
-        <div className="mt-3 space-y-3 sm:mt-5 sm:space-y-5">
+        <div className="mt-5 space-y-5">
           {offer.slices.map((slice) => (
             <Leg key={slice.id} slice={slice} />
           ))}
@@ -53,17 +73,17 @@ export function FlightResultCard({ offer, badge }: { offer: Offer; badge?: strin
       </div>
 
       {/* Stub */}
-      <div className="flex items-center justify-between gap-4 px-4 pb-4 pt-3 sm:p-4 sm:px-6 md:flex-col md:items-stretch md:justify-between md:py-6">
+      <div className="flex items-center justify-between gap-4 px-6 py-4 md:flex-col md:items-stretch md:justify-between md:py-6">
         <div className="md:text-right">
           <p className="text-h2 font-bold leading-tight tracking-tight text-ink">
-            {money(best.amount, offer.total_currency)}
+            <span className="text-small font-medium tracking-normal text-body">From </span>
+            {money(prices[0].amount, offer.total_currency)}
           </p>
           <p className="text-tiny text-body">
-            <span className="sm:hidden">{terms(offer)}</span>
-            <span className="hidden sm:inline">From {best.agency.name}</span>
+            {offer.slices.length > 1 ? "Return" : "One-way"}, taxes included
           </p>
           <p
-            className="mt-1.5 hidden items-center gap-3 text-tiny text-body sm:flex md:justify-end"
+            className="mt-1.5 flex items-center gap-3 text-tiny text-body md:justify-end"
             aria-label={`${bags.carryOn} cabin bag, ${bags.checked} checked bag${bags.checked === 1 ? "" : "s"} included`}
           >
             <span className="flex items-center gap-1">
@@ -78,26 +98,20 @@ export function FlightResultCard({ offer, badge }: { offer: Offer; badge?: strin
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <SaveButton saved={saved} onToggle={() => setSaved((v) => !v)} className="hidden rounded-xl bg-shell sm:flex" />
+          <SaveButton saved={saved} onToggle={() => setSaved((v) => !v)} className="flex rounded-xl bg-shell" />
           <Link
-            href={`/booking/details?offer=${offer.id}&agency=${best.agency.id}`}
-            className="flex h-11 flex-1 items-center justify-center rounded-xl bg-brand px-6 text-small font-semibold text-white active:translate-y-px"
+            href={`/flights/${offer.id}`}
+            aria-label={`${offer.owner.name}: see ${prices.length} prices`}
+            // Stretched over the card, so tapping anywhere on the airline opens it.
+            className="flex h-11 flex-1 items-center justify-center rounded-xl bg-brand px-5 text-small font-semibold text-white after:absolute after:inset-0 after:rounded-3xl after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-blue"
           >
-            Select
+            {prices.length} prices
           </Link>
         </div>
       </div>
       </div>
-      <AgencyQuotes offer={offer} />
     </article>
   );
-}
-
-/** The fare in one line, for phones: "Return, 1 checked bag, refundable". */
-function terms(offer: Offer) {
-  const { checked } = includedBags(offer);
-  const bags = checked ? `${checked} checked bag${checked === 1 ? "" : "s"}` : "cabin bag only";
-  return `Return, ${bags}${rules(offer).refundable ? ", refundable" : ""}`;
 }
 
 function SaveButton({ saved, onToggle, className }: { saved: boolean; onToggle: () => void; className: string }) {
@@ -107,7 +121,7 @@ function SaveButton({ saved, onToggle, className }: { saved: boolean; onToggle: 
       aria-pressed={saved}
       aria-label={saved ? "Remove from saved" : "Save this flight"}
       onClick={onToggle}
-      className={`h-11 w-11 shrink-0 items-center justify-center ${saved ? "text-brand" : "text-ink"} ${className}`}
+      className={`relative z-10 h-11 w-11 shrink-0 items-center justify-center ${saved ? "text-brand" : "text-ink"} ${className}`}
     >
       <Heart size={20} strokeWidth={1.9} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
     </button>
@@ -128,6 +142,29 @@ function Tags({ offer, badge }: { offer: Offer; badge?: string }) {
         <span className="rounded-full bg-shell px-2.5 py-1 text-tiny font-medium text-body">Free changes</span>
       ) : null}
     </>
+  );
+}
+
+/** One slice on a single line, for phones: times, stops, duration. */
+export function LegLine({ slice, date }: { slice: Slice; date?: string }) {
+  const first = slice.segments[0];
+  const last = slice.segments[slice.segments.length - 1];
+  const shift = dayShift(first.departing_at, last.arriving_at);
+  const via = layovers(slice);
+
+  return (
+    <span className="flex items-baseline gap-3 text-small">
+      {date ? <span className="w-[4.75rem] shrink-0 text-body">{date}</span> : null}
+      <span className="w-[6.75rem] shrink-0 whitespace-nowrap font-semibold tabular-nums text-ink">
+        {clock(first.departing_at)} – {clock(last.arriving_at)}
+        {shift > 0 ? <sup className="ml-0.5 text-micro font-medium text-body">+{shift}</sup> : null}
+      </span>
+      <span className={`min-w-0 flex-1 truncate ${via.length ? "text-body" : "font-semibold text-blue"}`}>
+        {stops(slice)}
+        {via.length ? `, ${via.join(", ")}` : null}
+      </span>
+      <span className={`shrink-0 text-body ${date ? "max-[359px]:hidden" : ""}`}>{duration(slice.duration)}</span>
+    </span>
   );
 }
 

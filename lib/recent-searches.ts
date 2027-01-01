@@ -6,7 +6,9 @@ const MAX = 4;
 
 export function readRecent(): RecentSearch[] {
   try {
-    return JSON.parse(window.localStorage.getItem(KEY) ?? "[]") as RecentSearch[];
+    const saved = JSON.parse(window.localStorage.getItem(KEY) ?? "[]") as RecentSearch[];
+    // Flight searches saved before links carried the route can't be repeated.
+    return saved.filter((s) => s.href !== "/flights");
   } catch {
     return [];
   }

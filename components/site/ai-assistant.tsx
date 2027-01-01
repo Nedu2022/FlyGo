@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, ArrowUp, BedDouble, Plane, X } from "lucide-react";
 import { AiMark } from "@/components/site/ai-mark";
+import { findAirport } from "@/lib/airports";
+import { flightsHref } from "@/lib/flight-search";
 
 /**
  * "Ask AI": a travel planner that reads a plain-English request and replies
@@ -116,7 +118,11 @@ function answer(question: string): Reply {
     if (budget) parts.push(`under $${budget}`);
     return {
       text: `${parts.join(", ")}. I've sorted them by best value.`,
-      action: { label: `Flights to ${city.name}`, href: "/flights", kind: "flight" },
+      action: {
+        label: `Flights to ${city.name}`,
+        href: findAirport(city.code) && city.code !== "LOS" ? flightsHref({ from: "LOS", to: city.code }) : "/flights",
+        kind: "flight",
+      },
     };
   }
 

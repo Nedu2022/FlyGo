@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { openAssistant } from "@/components/site/ai-assistant";
 import { AiMark } from "@/components/site/ai-mark";
-import { SearchSummaryBar, type CompactSearchMode } from "@/components/flights/search-summary-bar";
+import { SearchSummaryBar, type CompactSearchMode, type TripFields } from "@/components/flights/search-summary-bar";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -18,8 +18,11 @@ import { useAuth } from "@/components/auth/auth-context";
 
 export function SiteHeader({
   variant = "overlay",
+  trip,
 }: {
   variant?: "overlay" | "solid";
+  /** The flight search on this page, for the compact search to start from. */
+  trip?: TripFields;
 }) {
   const pathname = usePathname();
   const { user, isAuthenticated } = useAuth();
@@ -169,7 +172,7 @@ export function SiteHeader({
               }`}
             >
               <div className="w-full max-w-[920px]">
-                <SearchSummaryBar compact mode={searchMode} initialStayType={stayType} initialJetType={jetType} key={`${searchMode}-${stayType}-${jetType}`} />
+                <SearchSummaryBar compact mode={searchMode} initialStayType={stayType} initialJetType={jetType} initial={trip} key={`${searchMode}-${stayType}-${jetType}-${trip ? Object.values(trip).join() : ""}`} />
               </div>
             </div>
           ) : null}

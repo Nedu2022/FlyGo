@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { flightsHref, isoDay } from "@/lib/flight-search";
 import { saveRecent } from "@/lib/recent-searches";
+import { useTripDates } from "@/lib/use-trip-dates";
 import { useRouter } from "next/navigation";
 import { ArrowLeftRight, BedDouble, Building2, ChevronDown, Plane, type LucideProps } from "lucide-react";
 import { DateField } from "@/components/ui/calendar";
@@ -67,16 +69,15 @@ export function SearchBar({
 }: {
   defaultTab?: SearchTab;
   /** The search being edited, on results pages. */
-  initial?: { from?: string; to?: string; where?: string };
+  initial?: { from?: string; to?: string; where?: string; depart?: string; return?: string };
   /** Hides the product tiles, when editing one kind of search. */
   fixed?: boolean;
   onSearch?: () => void;
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<SearchTab>(defaultTab);
-  const [kind, setKind] = useState<(typeof TRIP_KINDS)[number]>("Return");
-  const [departure, setDeparture] = useState(() => new Date(2026, 11, 15));
-  const [returnDate, setReturnDate] = useState(() => new Date(2027, 0, 9));
+  const [kind, setKind] = useState<(typeof TRIP_KINDS)[number]>(initial?.depart && !initial.return ? "One-way" : "Return");
+  const { departure, setDeparture, returnDate, setReturnDate } = useTripDates(initial);
   const [from, setFrom] = useState(initial?.from ?? "Lagos (LOS)");
   const [to, setTo] = useState(initial?.to ?? "");
   const [where, setWhere] = useState(initial?.where ?? "");
@@ -88,16 +89,6 @@ export function SearchBar({
     window.addEventListener(SEARCH_TAB_EVENT, pick);
     return () => window.removeEventListener(SEARCH_TAB_EVENT, pick);
   }, []);
-
-  // The page is prerendered with fixed dates; once those pass, start two weeks out.
-  useEffect(() => {
-    const now = new Date();
-    if (departure >= new Date(now.getFullYear(), now.getMonth(), now.getDate())) return;
-    const ahead = (days: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + days);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- today is only known in the browser
-    setDeparture(ahead(14));
-    setReturnDate(ahead(21));
-  }, [departure]);
 
   const jet = tab === "Jet";
   /** Flights and jets share the route fields; stays have a destination. */
@@ -112,14 +103,17 @@ export function SearchBar({
   const stayInitial = tab === "Hotel" ? { adults: 2 } : { adults: 4, rooms: 2 };
 
   const departField = (
-    <DateField tone="inline" label={flight ? "Departure" : "Check in"} value={departure} onChange={setDeparture} />
+    <DateField tone="inline" label={flight ? "Departure" : "Check in"} value={departure} onChange={(date) => {
+      setDeparture(date);
+      if (date > returnDate) setReturnDate(date);
+    }} />
   );
   const returnField = (
     <DateField
       tone="inline"
       label={flight ? "Return" : "Check out"}
       value={returnDate}
-      onChange={setReturnDate}
+      onChange={(date) => setReturnDate(date < departure ? departure : date)}
       disabled={flight && oneWay}
       placeholder="One-way"
     />
@@ -133,7 +127,7 @@ export function SearchBar({
         const href = jet
           ? `/private-jets?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`
           : flight
-            ? "/flights"
+            ? flightsHref({ from, to, depart: isoDay(departure), return: oneWay ? undefined : isoDay(returnDate) })
             : tab === "Apartment"
               ? "/hotels/search?type=apartments"
               : "/hotels/search";

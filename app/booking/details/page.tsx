@@ -10,7 +10,7 @@ import { TravelersForm } from "@/components/booking/travelers-form";
 export default function BookingDetailsPage() {
   const { offer, total } = useBooking();
   return (
-    <BookingShell step={1} summary={{ label: "Total", value: money(total, offer.total_currency), title: "Price details" }} back={{ href: "/flights" }} aside={<FareSummary />}>
+    <BookingShell step={1} summary={{ label: "Total", value: money(total, offer.total_currency), title: "Price details" }} back={{ href: `/flights/${offer.id}` }} aside={<FareSummary />}>
       <FlightInfoCard offer={offer} />
       <TravelersForm />
     </BookingShell>

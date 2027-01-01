@@ -23,8 +23,8 @@ export const AGENCIES: Agency[] = [
 
 export type Quote = { agency: Agency; amount: number };
 
-/** Dollar gaps for the partner agencies, rotated per flight so the cheapest seller changes. */
-const PARTNER_OFFSETS = [-58, -24, 41, 86];
+/** How far each partner sits from the fare, rotated per flight so the cheapest seller changes. */
+const PARTNER_OFFSETS = [-0.08, -0.03, 0.05, 0.11];
 
 function shift(id: string) {
   return [...id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % PARTNER_OFFSETS.length;
@@ -37,7 +37,7 @@ export function quotes(offer: Offer): Quote[] {
   let partner = 0;
   const list = AGENCIES.map((agency) => {
     if (agency.id === "flygo") return { agency, amount: fare };
-    const amount = fare + PARTNER_OFFSETS[(partner + turn) % PARTNER_OFFSETS.length];
+    const amount = Math.round(fare * (1 + PARTNER_OFFSETS[(partner + turn) % PARTNER_OFFSETS.length]));
     partner += 1;
     return { agency, amount };
   });

@@ -22,7 +22,7 @@ export function TripStub({
   codes?: [string, string];
   detail: string;
   tab: SearchTab;
-  initial: { from?: string; to?: string; where?: string };
+  initial: { from?: string; to?: string; where?: string; depart?: string; return?: string };
 }) {
   const [editing, setEditing] = useState(false);
 

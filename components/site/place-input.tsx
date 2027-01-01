@@ -3,29 +3,11 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BedDouble, MapPin, Plane } from "lucide-react";
+import { AIRPORTS as ALL_AIRPORTS } from "@/lib/airports";
 
 export type Place = { city: string; country: string; code?: string; airport?: string };
 
-const AIRPORTS: Place[] = [
-  { city: "Lagos", country: "Nigeria", code: "LOS", airport: "Murtala Muhammed" },
-  { city: "Abuja", country: "Nigeria", code: "ABV", airport: "Nnamdi Azikiwe" },
-  { city: "London", country: "United Kingdom", code: "LHR", airport: "Heathrow" },
-  { city: "London", country: "United Kingdom", code: "LGW", airport: "Gatwick" },
-  { city: "Dubai", country: "United Arab Emirates", code: "DXB", airport: "Dubai International" },
-  { city: "Accra", country: "Ghana", code: "ACC", airport: "Kotoka" },
-  { city: "New York", country: "United States", code: "JFK", airport: "John F. Kennedy" },
-  { city: "Paris", country: "France", code: "CDG", airport: "Charles de Gaulle" },
-  { city: "Johannesburg", country: "South Africa", code: "JNB", airport: "O. R. Tambo" },
-  { city: "Cape Town", country: "South Africa", code: "CPT", airport: "Cape Town International" },
-  { city: "Nairobi", country: "Kenya", code: "NBO", airport: "Jomo Kenyatta" },
-  { city: "Toronto", country: "Canada", code: "YYZ", airport: "Pearson" },
-  { city: "Istanbul", country: "Türkiye", code: "IST", airport: "Istanbul Airport" },
-  { city: "Doha", country: "Qatar", code: "DOH", airport: "Hamad" },
-  { city: "Lisbon", country: "Portugal", code: "LIS", airport: "Humberto Delgado" },
-  { city: "Athens", country: "Greece", code: "ATH", airport: "Eleftherios Venizelos" },
-  { city: "New Delhi", country: "India", code: "DEL", airport: "Indira Gandhi" },
-  { city: "Atlanta", country: "United States", code: "ATL", airport: "Hartsfield–Jackson" },
-];
+const AIRPORTS: Place[] = ALL_AIRPORTS.map(({ city, country, code, name }) => ({ city, country, code, airport: name }));
 
 const STAYS: Place[] = [
   { city: "London", country: "United Kingdom" },
